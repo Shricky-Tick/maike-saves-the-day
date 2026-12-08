@@ -101,13 +101,14 @@ const NPC_PORTRAIT = mirror([
 ]);
 
 // ---------- Maike walking sprite (16x16) ----------
+// Keeps the spiky top on purpose (reads well at this size); the portrait is the soft hair-down B1.
 const M_FRONT_TOP = mirror([
-  '........',
-  '....kkkk',
-  '...khhhh',
+  '......k.',
+  '....k.kh',
+  '...khkhh',
   '..khhhhh',
   '.khhHhhh',
-  '.khHhHhH',
+  '.khHhhsh',
   '.kHsssss',
   '.kHsless',
   '.kHseess',
@@ -118,9 +119,9 @@ const M_FRONT_TOP = mirror([
   '..ksgGgg',
 ]);
 const M_BACK_TOP = mirror([
-  '........',
-  '....kkkk',
-  '...khhhh',
+  '......k.',
+  '....k.kh',
+  '...khkhh',
   '..khhhhh',
   '.khhHhhh',
   '.khHhhhh',
@@ -139,9 +140,9 @@ const LEGS_FB = {
   b:    ['...kbbk..kppk...', '.........kbbk...'],
 };
 const M_SIDE_TOP = [
-  '................',
-  '.....kkkkk......',
-  '....khhhhhk.....',
+  '.......k........',
+  '.....k.khk......',
+  '....khkhhk......',
   '...khhhhhhk.....',
   '..khhhhhhhhk....',
   '.khHhhhhhsshk...',
