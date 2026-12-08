@@ -2,7 +2,7 @@
 // Retro handheld-style sound, synthesized live with the Web Audio API (no audio files).
 // Voices: pulse waves (12.5% / 25% / 50% duty) for leads and blips, a triangle for bass, noise for drums.
 // All music here is an original composition written for this game.
-// Respect SOUND.muted (defined in game.js) and only start after a user tap (browser autoplay rules).
+// Respect SOUND.muted / SOUND.musicOff (defined in game.js) and only start after a user tap (browser autoplay rules).
 
 const AUDIO = { ctx: null, master: null, music: null, sfx: null, waves: {}, noiseBuf: null, song: null, timer: null };
 
@@ -29,6 +29,7 @@ function audioInit() {
 function audioApplyMute() {
   if (!AUDIO.master) return;
   AUDIO.master.gain.setTargetAtTime(SOUND.muted ? 0 : 0.6, AUDIO.ctx.currentTime, 0.02);
+  AUDIO.music.gain.setTargetAtTime(SOUND.musicOff ? 0 : 0.16, AUDIO.ctx.currentTime, 0.02); // music-only switch
 }
 function audioPause(paused) {
   if (!AUDIO.ctx) return;

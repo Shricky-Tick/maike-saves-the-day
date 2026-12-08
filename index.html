@@ -52,6 +52,9 @@
   .iconBtn { width: 34px; height: 32px; border-radius: 10px; background: var(--card); display: flex; align-items: center;
     justify-content: center; font-size: 15px; box-shadow: 0 3px 0 #2a2338; touch-action: none; }
   .iconBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a2338; }
+  .iconBtn.off { opacity: .45; position: relative; }
+  .iconBtn.off::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 2px; background: #ff8fb1; transform: rotate(-35deg); }
+  @media (max-width: 380px) { .iconBtns { gap: 4px; } .iconBtn { width: 31px; } #btnPhone { width: 36px; } #floorName { display: block; margin: 0; } }
   #btnPhone.glow { opacity: 1; background: var(--butter); animation: ring .5s ease-in-out infinite alternate; }
   @keyframes ring { from { transform: rotate(-10deg) scale(1.05); } to { transform: rotate(10deg) scale(1.15); } }
   #tasks { flex: 1; overflow-y: auto; min-height: 44px; padding-bottom: 4px; }
@@ -112,7 +115,7 @@
       <div id="dbody"><div id="dname"></div><div id="dtext"></div></div>
     </div>
   </div>
-  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div class="iconBtns"><div id="btnLog" class="iconBtn" title="Message log (L)">📜</div><div id="btnPause" class="iconBtn" title="Pause (Esc)">⏸</div><div id="btnMute" class="iconBtn" title="Mute (M)">🔊</div><div id="btnPhone" title="Your phone (P)">📱</div></div></div>
+  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div class="iconBtns"><div id="btnLog" class="iconBtn" title="Message log (L)">📜</div><div id="btnPause" class="iconBtn" title="Pause (Esc)">⏸</div><div id="btnMusic" class="iconBtn" title="Background music on/off (N)" style="font-size:18px;font-weight:800">♫</div><div id="btnMute" class="iconBtn" title="Mute everything (M)">🔊</div><div id="btnPhone" title="Your phone (P)">📱</div></div></div>
   <div id="tasks"></div>
   <div id="controls">
     <div id="dpad"><div class="h"></div><div class="v"></div><div class="c"></div></div>

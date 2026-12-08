@@ -744,6 +744,7 @@ addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'p') usePhone();
   if (e.key === 'Escape') togglePause();
   if (e.key.toLowerCase() === 'm') toggleMute();
+  if (e.key.toLowerCase() === 'n') toggleMusic();
   if (e.key.toLowerCase() === 'l') { if (document.getElementById('logScreen').classList.contains('hidden')) openLog(); else closeLog(); }
 });
 addEventListener('keyup', (e) => {
@@ -783,7 +784,7 @@ function togglePause(force) {
   heldKeys.length = 0; dpadDir = null; input.run = false; input.a = false;
 }
 // Sound isn't in yet: future audio code should check SOUND.muted before playing anything.
-const SOUND = { muted: localStorage.getItem('maike-muted') === '1' };
+const SOUND = { muted: localStorage.getItem('maike-muted') === '1', musicOff: localStorage.getItem('maike-music-off') === '1' };
 const btnMute = document.getElementById('btnMute');
 function toggleMute() {
   SOUND.muted = !SOUND.muted;
@@ -792,6 +793,16 @@ function toggleMute() {
   audioApplyMute();
 }
 btnMute.textContent = SOUND.muted ? '🔇' : '🔊';
+// Background music only (sound effects stay on)
+const btnMusic = document.getElementById('btnMusic');
+function toggleMusic() {
+  SOUND.musicOff = !SOUND.musicOff;
+  localStorage.setItem('maike-music-off', SOUND.musicOff ? '1' : '0');
+  btnMusic.classList.toggle('off', SOUND.musicOff);
+  audioApplyMute();
+}
+btnMusic.classList.toggle('off', SOUND.musicOff);
+btnMusic.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleMusic(); });
 document.getElementById('btnPause').addEventListener('pointerdown', (e) => { e.preventDefault(); togglePause(); });
 btnMute.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleMute(); });
 document.getElementById('resumeBtn').addEventListener('click', () => togglePause(false));

@@ -48,7 +48,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - When a target is off-screen, a pulsing arrow at the screen edge points to it.
 - A bubble above Maike means "use your phone".
 
-**Pause & mute**: ⏸ (Esc) opens a coffee-break pause card (resume / restart the day). 🔊/🔇 (M) toggles sound and is remembered on the device. There is no audio yet.
+**Pause & sound**: ⏸ (Esc) opens a coffee-break pause card (resume / restart the day). ♫ (N) turns the background music on/off but keeps sound effects. 🔊/🔇 (M) mutes everything. Both are remembered on the device.
 
 **Controls**: D-pad to walk. Walking into a quest target does the quest step, **silently** for everything else (no chit-chat when you just bump into furniture or people). **A** = use / talk on purpose (descriptions and resident chat), and with nothing in front of you it skips to the next message. Hold **B** = run. **📜** (L) opens today's message log (the game pauses). The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
 

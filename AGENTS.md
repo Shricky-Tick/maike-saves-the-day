@@ -112,6 +112,7 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 ## Pause and sound
 - `S.userPaused` is the player's pause (⏸ button / Esc, pause card). `S.paused` is the automatic pause while the tab is hidden. Both stop `update()`, dialogs and particles.
 - `SOUND.muted` (persisted in `localStorage['maike-muted']`, toggled with 🔊 or M) sets the master gain to 0 (`audioApplyMute()`).
+- `SOUND.musicOff` (persisted in `localStorage['maike-music-off']`, toggled with ♫ or N) silences only the music bus (`AUDIO.music`). Sound effects keep playing.
 - Audio starts on the Start / Skip tap (`audioInit()` in `startGame`), as browser autoplay rules require. Pause, the log and a hidden tab suspend the AudioContext (`audioPause`).
 - Sound events: new quest = phone ring, emergency = alert, step = chime, last step = fanfare, fail = sad slide, refused action = "nope", A on things = select blip, walking into a wall = thud, stairs = scale run, phone = boop, secret note = sparkle arpeggio, mood < 25 = heartbeat, dialog typing = blips (pitch per speaker).
 - Checking audio in a scripted test: attach an `AnalyserNode` to `AUDIO.master` and measure RMS.
