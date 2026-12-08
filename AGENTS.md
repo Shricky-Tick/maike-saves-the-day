@@ -100,7 +100,7 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
 
 ## Interaction and messages
-- `interact(hit, explicit)`. `explicit` is true only for an A press. Bumping (walking into things) does quest steps and the one-time secret note, nothing else. Flavor text and resident chat need A. Keep it that way, because spammy notifications were a playtest complaint.
+- `interact(hit, explicit)`. `explicit` is true only for an A press. Bumping into **furniture** only does quest steps (and the secret note), with no flavor text. Bumping into **residents** starts a chat, but at most once per person every 6 s (`S.lastChat`), because talking to residents matters and spam was a complaint.
 - Every `toast()` also goes into `S.log` (max 80 entries), shown newest first by the 📜 button (`openLog()`, which pauses).
 - A with nothing in front of you: phone job if one is pending, otherwise `skipDialog()`.
 
@@ -121,13 +121,22 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 | Setting | Value | Effect |
 |---|---|---|
 | `SEC_PER_HOUR` | 60 | the day takes 9 min |
-| `MAX_ACTIVE` | 2 | quests on screen at once |
-| `RELEASE_GAP` | 6 s | breather before the next queued quest |
-| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.055 / 0.11 | mood lost per second per open quest |
-| `CALM_REGEN` | 0.25 | mood regained per second while no quest is open |
-| `FAIL_HIT` / `DONE_BONUS` | 15 / 15 | mood lost on a fail / gained on a finish |
-| `EM_GAP_EARLY` / `EM_GAP_LATE` | — | emergency spacing at 09:00 / at 18:00, in in-game minutes |
+| `MAX_ACTIVE` / `MAX_ACTIVE_PM` | 2 / 3 | quests on screen at once (morning / from 12:00) |
+| `RELEASE_GAP` | 3 s | breather before the next queued quest |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.06 / 0.11 | mood lost per second per open quest |
+| `CALM_REGEN` | 0.02 | mood regained per second while no quest is open |
+| `FAIL_HIT` / `DONE_BONUS` | 12 / 7 | mood lost on a fail / gained on a finish |
+| `EM_GAP_EARLY` / `EM_GAP_LATE` | [32, 50] / [18, 28] | in-game minutes between emergencies at 09:00 / at 18:00 |
 | `HANDS` | 3 | items Maike can carry |
+
+Emergency timers were cut to 85% in playtest 4.
+
+**Balance check (bot simulation)**: a scripted player handles one quest at a time, with realistic hands-on seconds per quest (walking included), at 0.75×, 1× and 1.35× speed, 8 days each. Current results:
+- quick: 8/8 wins, mood around 70–95;
+- average: 6/8 wins, mood drifting down to about 45;
+- slow: about 1/8 wins.
+
+Re-run it after any tuning change (the snippet pattern is in the regression check above).
 
 Playtest 1 found it too fast and got the queue. Playtest 2 found quest spacing good but the game too easy, so the drain went up. Mood states (Thrilled, Productive, Cranky, Depressed) are in `MOOD_STATES`.
 

@@ -50,7 +50,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 
 **Pause & sound**: ⏸ (Esc) opens a coffee-break pause card (resume / restart the day). ♫ (N) turns the background music on/off but keeps sound effects. 🔊/🔇 (M) mutes everything. Both are remembered on the device.
 
-**Controls**: D-pad to walk. Walking into a quest target does the quest step, **silently** for everything else (no chit-chat when you just bump into furniture or people). **A** = use / talk on purpose (descriptions and resident chat), and with nothing in front of you it skips to the next message. Hold **B** = run. **📜** (L) opens today's message log (the game pauses). The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
+**Controls**: D-pad to walk. Walking into a quest target does the quest step. Bumping into furniture is silent. Bumping into a **resident** starts a chat (at most once per person every few seconds). **A** = use / talk on purpose (descriptions and resident chat), and with nothing in front of you it skips to the next message. Hold **B** = run. **📜** (L) opens today's message log (the game pauses). The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
 
 ## Tone (important)
 Maike is the coordinator and the **hero**: she organises, fixes, decides and rescues.
@@ -59,7 +59,7 @@ Calls, orders and bookings happen on her phone. She has **no fixed desk**: she w
 
 ## Secret Santa
 The giver stays anonymous. Gabriele is an ordinary resident, with no hints anywhere, including code comments (the JS is public once deployed).
-A hidden note in the coat rack (revealed the **first** time you check it) wishes Merry Christmas from "your Secret Santa". The end screen hints at it.
+A hidden note in the coat rack wishes Merry Christmas from "your Secret Santa". It only appears **after the player has won a full day once** (remembered on the device). The first win's end screen announces that a secret has appeared in the coat rack. Before that, the end screen says "Beat a whole day to unlock a secret."
 
 ## Residents
 Gabriele, Peter, Michael, Amal, Bruno, Charlotte, Ching, Dekel, Frank, Juan-Claude, Nina.
@@ -104,6 +104,8 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
   Quests: Edeka brunch; fuses and bulb split into two quests; fewer tours, with varied visitor names.
 
 - **Dec 8, third playtest**: bumping things spammed notifications → silent bumps, chat on A only. Secret note on first visit. Maike's portrait looked like "an average American guy" → slim Nordic redesign. Posters hint is a checklist. Tedee quest. Mood too punishing → bigger reward, recovers when calm. Message log. A/B labelled; A also skips messages.
+
+- **Dec 8, fourth playtest**: too easy (mood always full, quests slow) → more drain, smaller refills, almost no calm regen, faster emergencies, tighter emergency timers, 3 quest slots after noon. Tuned with a bot simulation (see AGENTS.md). Secret note now unlocked by winning a day. Residents chat when you bump into them again.
 
 ## Roadmap
 1. ✅ Prototype, task engine, phone controls.

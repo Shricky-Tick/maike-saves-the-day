@@ -10,14 +10,15 @@ const CFG = {
   STEP_MS: 180, RUN_MS: 105, // time to walk / run one tile
   HANDS: 3,                  // items Maike can carry
   MOOD_START: 100,
-  DRAIN_CHORE: 0.055,        // mood lost per second per open chore
+  DRAIN_CHORE: 0.06,         // mood lost per second per open chore
   DRAIN_EMERG: 0.11,         // ... per open emergency
-  FAIL_HIT: 15, DONE_BONUS: 15,
-  CALM_REGEN: 0.25,          // mood regained per second while no quest is open
-  MAX_ACTIVE: 2,             // quests on screen at once; the rest wait politely in a queue
-  RELEASE_GAP: 6,            // real seconds between queued quests appearing
-  EM_GAP_EARLY: [45, 70],    // in-game minutes between emergencies at 09:00
-  EM_GAP_LATE: [25, 40],     // ... at 18:00
+  FAIL_HIT: 12, DONE_BONUS: 7,
+  CALM_REGEN: 0.02,          // mood regained per second while no quest is open (a little breather, not a refill)
+  MAX_ACTIVE: 2,             // quests on screen at once in the morning; the rest wait politely in a queue
+  MAX_ACTIVE_PM: 3,          // ... from 12:00 the office gets busier
+  RELEASE_GAP: 3,            // real seconds between queued quests appearing
+  EM_GAP_EARLY: [32, 50],    // in-game minutes between emergencies at 09:00
+  EM_GAP_LATE: [18, 28],     // ... at 18:00
   VIEW_W: 11, VIEW_H: 10, TILE: 16,
 };
 
@@ -183,7 +184,9 @@ const NPC_STYLES = {
   Gabriele: { look: ['#6b4a32', '#523823', '#f4d0b6', '#e0ad93'] },   // white, brown hair
   Charlotte: { look: ['#f2db8f', '#d6bb68', '#f8dcc8', '#e9bca4'] },  // Swedish, blonde
 };
-// Hidden note: revealed the first time Maike checks the coat rack. Keep the giver anonymous.
+// Hidden note: unlocked after winning a full day once (remembered on the device); then found in the coat rack.
+// Keep the giver anonymous.
+const dayWonBefore = () => localStorage.getItem('maike-day-won') === '1';
 const SECRET_SANTA_NOTE = 'There is a note tucked in a coat pocket: "Merry Christmas, Maike! Thank you for making this place feel like home. Your Secret Santa"';
 
 // Seats: [floor, x, y, facing]. At the ground-floor work tables people sit on the LEFT side, facing the window (east).
@@ -349,7 +352,7 @@ const TASKS = {
   printerEm() {
     const n = pickResident();
     return {
-      kind: 'emergency', title: `${n} can't operate the printer. It's an emergency printing situation!`, duration: 110,
+      kind: 'emergency', title: `${n} can't operate the printer. It's an emergency printing situation!`, duration: 95,
       steps: [
         { at: 'printer', hint: 'Rescue the printer', say: 'Panel C, one heroic paper jam removed. The printer purrs.' },
         { at: 'npc:' + n, hint: `Teach ${n} the trick`, say: `You teach ${n} the secret printer trick. ${n} is now a printer whisperer.` },
@@ -359,7 +362,7 @@ const TASKS = {
   tea() {
     if (!residentAvailable('Michael')) return null;
     return {
-      kind: 'emergency', title: 'We ran out of black tea and now Michael is panicking!', duration: 145,
+      kind: 'emergency', title: 'We ran out of black tea and now Michael is panicking!', duration: 125,
       steps: [
         { at: 'storage', give: 'black tea', hint: 'Raid your secret tea reserve', say: 'Your secret tea reserve. You planned for exactly this.' },
         { at: 'cupboard', need: 'black tea', hint: 'Restock the kitchen', say: 'Tea supply restored. Crisis over.' },
@@ -369,7 +372,7 @@ const TASKS = {
   },
   fork() {
     return {
-      kind: 'emergency', title: 'Peter accidentally put a fork in the socket. All the lights are out!', duration: 170,
+      kind: 'emergency', title: 'Peter accidentally put a fork in the socket. All the lights are out!', duration: 145,
       onStart() { S.darkness++; return true; },
       onEnd() { S.darkness--; },
       steps: [
@@ -381,7 +384,7 @@ const TASKS = {
   bulb() {
     const lamp = pick(['lamp1', 'lamp2', 'lamp3', 'lamp4']);
     return {
-      kind: 'emergency', title: `A lamp just went "pop": ${SPOTS[lamp].label.toLowerCase()}.`, duration: 110,
+      kind: 'emergency', title: `A lamp just went "pop": ${SPOTS[lamp].label.toLowerCase()}.`, duration: 95,
       onStart() { S.brokenLamp = lamp; return true; },
       onEnd() { S.brokenLamp = null; },
       steps: [
@@ -393,13 +396,13 @@ const TASKS = {
   wifi() {
     const n = pickResident();
     return {
-      kind: 'emergency', title: `The Wi-Fi is down. ${n} is refreshing every 3 seconds.`, duration: 80,
+      kind: 'emergency', title: `The Wi-Fi is down. ${n} is refreshing every 3 seconds.`, duration: 70,
       steps: [{ at: 'router', hint: 'Rescue the Wi-Fi', say: 'You whisper to the router. It comes back online.' }],
     };
   },
   wc() {
     return {
-      kind: 'emergency', title: 'The W.C. is flooding! Residents are being very brave about it.', duration: 170,
+      kind: 'emergency', title: 'The W.C. is flooding! Residents are being very brave about it.', duration: 145,
       onEnd(t) { if (t.visitor) sendAway(t.visitor); }, // the plumber walks out on their own
       steps: [
         { at: 'phone', hint: '📱 Call the plumber', say: 'Plumber called. They are on their way!',
@@ -414,7 +417,7 @@ const TASKS = {
   charger() {
     if (!residentAvailable('Juan-Claude')) return null;
     return {
-      kind: 'emergency', title: "Juan-Claude's investor call starts in 5 minutes and his laptop is at 2%!", duration: 125,
+      kind: 'emergency', title: "Juan-Claude's investor call starts in 5 minutes and his laptop is at 2%!", duration: 105,
       steps: [
         { at: 'storage', give: 'spare charger', hint: 'Check the lost & found', say: 'The lost & found you organised has exactly the right charger.' },
         { at: 'npc:Juan-Claude', need: 'spare charger', hint: 'Rescue Juan-Claude', say: 'Juan-Claude: You just saved my startup.' },
@@ -424,7 +427,7 @@ const TASKS = {
   locked() {
     if (!residentAvailable('Bruno')) return null;
     return {
-      kind: 'emergency', title: 'The tedee app is being cruel to Bruno again. He is stuck outside, face against the glass.', duration: 90,
+      kind: 'emergency', title: 'The tedee app is being cruel to Bruno again. He is stuck outside, face against the glass.', duration: 75,
       onStart() { S.npcs.find((n) => n.name === 'Bruno').hidden = true; return true; },
       onEnd(t, ok) {
         const b = S.npcs.find((n) => n.name === 'Bruno');
@@ -436,13 +439,13 @@ const TASKS = {
   },
   meeting() {
     return {
-      kind: 'emergency', title: 'Charlotte and Frank both booked the meeting room. Same time!', duration: 100,
+      kind: 'emergency', title: 'Charlotte and Frank both booked the meeting room. Same time!', duration: 85,
       steps: [{ at: 'meeting', hint: 'Sort out the booking', say: 'Diplomacy! Charlotte gets the room, Frank gets the couch. Both happy.' }],
     };
   },
   dishwasher() {
     return {
-      kind: 'emergency', title: 'The dishwasher is flooding the kitchen! Residents are standing on chairs.', duration: 125,
+      kind: 'emergency', title: 'The dishwasher is flooding the kitchen! Residents are standing on chairs.', duration: 105,
       steps: [
         { at: 'dishwasher', hint: 'Shut off the water', say: 'You find the secret valve. The flood stops. Applause.' },
         { at: 'phone', hint: '📱 Book the repair service', say: 'Repair booked for tomorrow morning. Disaster averted.' },
@@ -451,14 +454,14 @@ const TASKS = {
   },
   coffee() {
     return {
-      kind: 'emergency', title: "The coffee machine is broken. Nina hasn't had coffee yet. Everyone is scared.", duration: 100,
+      kind: 'emergency', title: "The coffee machine is broken. Nina hasn't had coffee yet. Everyone is scared.", duration: 85,
       steps: [{ at: 'coffee', hint: 'Work your coffee machine magic', say: 'You do the legendary three-button reset. Only you know it.' }],
       doneMsg: 'Nina: I can see colours again. Thank you, Maike!',
     };
   },
   fridge() {
     return {
-      kind: 'emergency', title: 'Something in the fridge is... moving. Residents are scared.', duration: 115,
+      kind: 'emergency', title: 'Something in the fridge is... moving. Residents are scared.', duration: 100,
       steps: [
         { at: 'printer', give: 'amnesty notice', hint: 'Print a Fridge Amnesty notice', say: 'Printed: FRIDGE AMNESTY. Unclaimed food goes on Friday.' },
         { at: 'fridge', need: 'amnesty notice', hint: 'Put it on the fridge', say: 'Notice up. Order is restored. The yoghurt has been warned.' },
@@ -468,13 +471,13 @@ const TASKS = {
   speaker() {
     if (!residentAvailable('Frank')) return null;
     return {
-      kind: 'emergency', title: 'Frank is taking a call on speakerphone in the quiet zone.', duration: 90,
+      kind: 'emergency', title: 'Frank is taking a call on speakerphone in the quiet zone.', duration: 75,
       steps: [{ at: 'npc:Frank', hint: 'Restore the peace', say: 'One look from you and Frank tiptoes to the phone booth. Peace returns.' }],
     };
   },
   parcels() {
     return {
-      kind: 'emergency', title: 'A courier is at the door with six parcels for "someone in the building".', duration: 110,
+      kind: 'emergency', title: 'A courier is at the door with six parcels for "someone in the building".', duration: 95,
       steps: [
         { at: 'entry', give: 'parcels', hint: 'Meet the courier', say: 'Six parcels, zero names. A mystery.' },
         { at: 'mailbox', need: 'parcels', hint: 'Sort them onto the parcel shelf', say: 'Sherlock-level detective work: every parcel matched to its owner.' },
@@ -484,10 +487,12 @@ const TASKS = {
 };
 const EMERGENCIES = ['printerEm', 'tea', 'fork', 'bulb', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'speaker', 'parcels'];
 
+const maxActive = () => (S.min >= 180 ? CFG.MAX_ACTIVE_PM : CFG.MAX_ACTIVE); // 180 = 12:00
+
 // Ask for a quest. If the screen is already busy it waits in the queue (its timer doesn't run yet).
 function spawnTask(key) {
   if (key !== 'tour' && (S.tasks.some((t) => t.key === key) || S.queue.includes(key))) return false;
-  if (S.tasks.length >= CFG.MAX_ACTIVE || S.queue.length) { S.queue.push(key); return true; }
+  if (S.tasks.length >= maxActive() || S.queue.length) { S.queue.push(key); return true; }
   return startTask(key);
 }
 
@@ -702,17 +707,23 @@ function interact(hit, explicit) {
     finishStep(task, step);
   }
   if (acted) return;
-  if (hit.key === 'coats' && !S.foundNote) {
-    // Hidden Secret Santa note: revealed the first time you check the coat rack. Never names the giver.
+  if (hit.key === 'coats' && !S.foundNote && dayWonBefore()) {
+    // Hidden Secret Santa note: only appears once the player has won a full day. Never names the giver.
     S.foundNote = true;
     toast(SECRET_SANTA_NOTE, 6000, 'gift');
     burst('#ff8fb1');
     SFX.secret();
     return;
   }
-  if (!explicit) return;
+  if (!explicit) {
+    // walking into furniture stays silent, but residents talk to you (not too often per person)
+    if (!hit.npc) return;
+    const now = performance.now(), last = (S.lastChat || (S.lastChat = {}))[hit.npc.name] || -1e9;
+    if (now - last < 6000) return;
+    S.lastChat[hit.npc.name] = now;
+  }
   SFX.select();
-  if (hit.key === 'coats') { toast('The note is safe in your pocket. ♥', 1500); return; }
+  if (hit.key === 'coats' && S.foundNote) { toast('The note is safe in your pocket. ♥', 1500); return; }
   if (hit.npc) {
     const n = hit.npc;
     if (n.name === 'Plumber') toast(n.walking ? 'Plumber: Tschüss! Call me anytime.' : 'Plumber: Busy busy! *clank*');
@@ -863,7 +874,7 @@ function update(dt, now) {
 
   // release queued quests one at a time
   S.releaseT -= dt;
-  if (S.queue.length && S.tasks.length < CFG.MAX_ACTIVE && S.releaseT <= 0) { startTask(S.queue.shift()); S.releaseT = CFG.RELEASE_GAP; }
+  if (S.queue.length && S.tasks.length < maxActive() && S.releaseT <= 0) { startTask(S.queue.shift()); S.releaseT = CFG.RELEASE_GAP; }
   // scheduled events
   for (const ev of S.schedule) if (!ev.done && S.min >= ev.m) { if (spawnTask(ev.k)) ev.done = true; else ev.m += 10; }
   // random emergencies
@@ -1184,6 +1195,8 @@ function renderHud() {
 // ===================== Flow =====================
 function endGame(won) {
   S.over = true;
+  const firstWin = won && !dayWonBefore();
+  if (won) localStorage.setItem('maike-day-won', '1');
   jingle(won ? 'win' : 'lose');
   const st = S.stats;
   let title;
@@ -1197,7 +1210,10 @@ function endGame(won) {
     : `It's only ${fmtTime(S.min)} and even heroes need a break. Without Maike, the office instantly falls apart. Peter is already looking for a fork.`;
   document.getElementById('endStats').innerHTML =
     `Tasks done: ${st.done} · Emergencies fixed: ${st.emergencies}<br>New residents signed: ${st.signed} · Tasks dropped: ${st.failed}<br>Final mood: ${Math.round(S.mood)}%` +
-    `<br><br>🎁 A Secret Santa gift.${S.foundNote ? ' You found the note! ♥' : ' Psst... something is hidden in the coat rack.'}`;
+    `<br><br>🎁 A Secret Santa gift.` +
+    (S.foundNote ? ' You found the note! ♥'
+      : won ? (firstWin ? ' You beat the day! A secret has appeared... check the coat rack next time. 🧥' : ' Psst... something is hidden in the coat rack. 🧥')
+      : dayWonBefore() ? ' Psst... something is hidden in the coat rack. 🧥' : ' Beat a whole day to unlock a secret.');
   document.getElementById('endScreen').classList.remove('hidden');
 }
 
