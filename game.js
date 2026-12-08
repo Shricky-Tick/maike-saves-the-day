@@ -190,7 +190,7 @@ const RESIDENT_LINES = [
   'I think I left an umbrella here in 2024. Is it still in the lost & found?', 'I just had the best focus session of my life.',
   'Any podcast recommendations? I have run out.', 'I tried a new lunch place. Ask me about it. Please.',
   'Did you know the chandelier has 48 bulbs? I counted. I was procrastinating.',
-  'The U9 works at Güntzelstraße again... Do you think they will ever finish?', 'Do you think it will snow this year?',
+  'The works at Güntzelstraße station are still going. Do you think they will ever finish?', 'Do you think it will snow this year?',
 ];
 // Lines that only make sense at certain moments of the day
 function contextLines() {
@@ -213,6 +213,9 @@ const SPECIAL_LINES = {
   Peter: ['I have retired from sticking forks in things. Promise.'],
   'Juan-Claude': ['Big call later. Wish me luck!'],
   Frank: ['Have I told you about my weekend? It was a good one.'],
+  Dekel: ['Day twelve of staring at page one of my script. The cursor is winning.', 'My main character just did something I did not plan. Writing is weird.'],
+  Gabriele: ['I found a new kind of vegan cookies at the REWE. Life-changing.'],
+  Charlotte: ['I have some fresh company gossip. Later, over tea?'],
 };
 let lineBag = [];
 function chatLine(name) {
