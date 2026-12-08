@@ -102,7 +102,7 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 ## Interaction and messages
 - `interact(hit, explicit)`. `explicit` is true only for an A press. Bumping into **furniture** only does quest steps (and the secret note), with no flavor text. Bumping into **residents** starts a chat, but at most once per person every 6 s (`S.lastChat`), because talking to residents matters and spam was a complaint.
-- Small talk comes from `chatLine(name)`: 20% a line from `SPECIAL_LINES[name]`, 20% a moment-dependent line from `contextLines()` (morning, evening, lights out, brunch out, new posters, cinema), otherwise the next line from a shuffled bag of `RESIDENT_LINES`. Keep new lines warm, never teasing a real person's habits (the old Frank speakerphone quest was removed for that reason).
+- Small talk comes from `chatLine(name)`: 20% a line from `SPECIAL_LINES[name]`, 20% a moment-dependent line from `contextLines()` (morning, evening, lights out, brunch out, new posters, and cinema at most once a day via `S.cinemaTalk`, since cinema night is her own passion and asking too often feels like trying too hard), otherwise the next line from a shuffled bag of `RESIDENT_LINES`. Keep new lines warm, never teasing a real person's habits (the old Frank speakerphone quest was removed for that reason).
 - Every `toast()` also goes into `S.log` (max 80 entries), shown newest first by the 📜 button (`openLog()`, which pauses).
 - A with nothing in front of you: phone job if one is pending, otherwise `skipDialog()`.
 

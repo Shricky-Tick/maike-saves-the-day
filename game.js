@@ -201,8 +201,9 @@ function contextLines() {
   if (S.darkness > 0) out.push("It's so dark! I can only see my screen.");
   if (S.brunchOut) out.push('The Brötchen upstairs are amazing!', 'Thank you for brunch, Maike!');
   if (S.posterState && Object.values(S.posterState).includes('new')) out.push('Love the new posters!');
+  // Cinema night is close to Maike's heart, so the residents mention it once a day at most (no trying too hard)
   const cinema = S.schedule && S.schedule.find((e) => e.k === 'cinema');
-  out.push(cinema && cinema.done ? "Cinema night tonight! I'm bringing popcorn." : 'When is the next cinema night?');
+  if (!S.cinemaTalk && Math.random() < 0.3) out.push(cinema && cinema.done ? "Cinema night tonight! I'm bringing popcorn." : 'When is the next cinema night?');
   return out;
 }
 // A few extra lines for particular residents (warm, never teasing)
@@ -219,7 +220,12 @@ function chatLine(name) {
   const special = SPECIAL_LINES[name] || [];
   const r = Math.random();
   if (special.length && r < 0.2) return pick(special);
-  if (r < 0.4) return pick(contextLines());
+  const ctx = contextLines();
+  if (r < 0.4 && ctx.length) {
+    const line = pick(ctx);
+    if (/cinema night/i.test(line)) S.cinemaTalk = true;
+    return line;
+  }
   if (!lineBag.length) lineBag = shuffle(RESIDENT_LINES.slice());
   return lineBag.pop();
 }
@@ -1302,7 +1308,7 @@ function endGame(won) {
 const SAVE_KEY = 'maike-save', SAVE_VERSION = 2;
 const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
-  'brunchOut', 'postersDone', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
+  'brunchOut', 'postersDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
 let saveT = 0;
 function saveGame() {
   if (!S || !S.running || S.over) return;
