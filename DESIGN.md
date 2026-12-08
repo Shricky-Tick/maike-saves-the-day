@@ -42,6 +42,6 @@ The big events are scheduled (posters in the morning, brunch before noon, tours 
 ## Roadmap
 1. ✅ Squares prototype: map, movement, task engine, mood, win/lose, phone controls.
 2. Tune difficulty by playing it (timers, drain, emergency frequency).
-3. Pixel art: Maike, residents, tiles, UI font.
+3. Pixel art: ✅ Maike (sprite + portrait), ✅ residents, ✅ portrait dialog box · ⬜ office tiles, UI font.
 4. Juice: sounds, little animations, end-of-day report card.
 5. Deploy as a static page and make the QR code.

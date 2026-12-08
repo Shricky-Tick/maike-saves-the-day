@@ -23,9 +23,15 @@
 
   #stage { position: relative; width: 100%; }
   canvas { display: block; width: 100%; image-rendering: pixelated; background: #000; border: 2px solid #f3eee2; }
-  #toast { position: absolute; left: 6px; right: 6px; bottom: 6px; background: #f3eee2; color: #1b1b22;
-    border: 3px solid #1b1b22; outline: 2px solid #f3eee2; padding: 6px 8px; font-size: 12px;
-    display: none; }
+  /* Retro RPG-style dialog box with the speaker's portrait */
+  #dialog { position: absolute; left: 4px; right: 4px; bottom: 4px; display: none; gap: 6px; align-items: stretch;
+    background: #fbf8ef; color: #2a2230; border: 3px solid #2a2230; border-radius: 6px;
+    box-shadow: inset 0 0 0 2px #fbf8ef, inset 0 0 0 4px #8fa7c4; padding: 6px; min-height: 64px; }
+  #portraitBox { flex: none; width: 56px; height: 56px; background: #dfe9f3; border: 2px solid #2a2230; border-radius: 4px; overflow: hidden; }
+  #portrait { width: 52px; height: 52px; image-rendering: pixelated; border: none; background: none; }
+  #dbody { flex: 1; min-width: 0; }
+  #dname { font-weight: bold; font-size: 11px; color: #a8324a; margin-bottom: 2px; }
+  #dtext { font-size: 12px; line-height: 1.35; }
 
   #hands { padding: 4px 0; font-size: 11px; opacity: .9; }
   #tasks { flex: 1; overflow-y: auto; min-height: 60px; }
@@ -67,7 +73,10 @@
   </div>
   <div id="stage">
     <canvas id="c"></canvas>
-    <div id="toast"></div>
+    <div id="dialog">
+      <div id="portraitBox"><canvas id="portrait" width="32" height="32"></canvas></div>
+      <div id="dbody"><div id="dname"></div><div id="dtext"></div></div>
+    </div>
   </div>
   <div id="hands"></div>
   <div id="tasks"></div>
@@ -92,6 +101,7 @@
   <button id="againBtn">Play again</button>
 </div></div>
 
+<script src="sprites.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

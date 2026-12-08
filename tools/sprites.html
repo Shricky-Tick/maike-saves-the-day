@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sprite sheet preview</title>
+<style>body{background:#9c978e;margin:10px;font:12px monospace}canvas{image-rendering:pixelated;margin:4px;background:#bbb}</style></head>
+<body><div id="out"></div>
+<script src="../sprites.js"></script>
+<script>
+const out=document.getElementById('out');
+const show=(cv,scale,label)=>{const c=document.createElement('canvas');c.width=cv.width*scale;c.height=cv.height*scale;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,c.width,c.height);c.title=label;out.appendChild(c);};
+show(MAIKE.portrait,6,'portrait');
+show(npcSprites('a',0,'#e57373').portrait,6,'npc');
+show(PHONE_PORTRAIT,4,'phone');
+out.appendChild(document.createElement('br'));
+for(const d of ['down','up','left','right']) MAIKE[d].forEach((s,i)=>show(s,6,d+i));
+out.appendChild(document.createElement('br'));
+for(let i=0;i<8;i++) show(npcSprites('n'+i,i,['#e57373','#64b5f6','#81c784','#ffb74d','#ba68c8','#4db6ac','#f06292','#a1887f'][i]).sprite,5,'npc'+i);
+</script></body></html>

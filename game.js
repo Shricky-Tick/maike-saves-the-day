@@ -159,7 +159,7 @@ FLOORS.forEach((fl, f) => fl.map.forEach((row, y) => [...row].forEach((ch, x) =>
 let S; // whole game state
 function newState() {
   const seats = shuffle(SEATS);
-  const npcs = RESIDENTS.map((name, i) => ({ name, kind: 'resident', floor: seats[i][0], x: seats[i][1], y: seats[i][2], color: NPC_COLORS[i], hidden: false }));
+  const npcs = RESIDENTS.map((name, i) => ({ name, kind: 'resident', floor: seats[i][0], x: seats[i][1], y: seats[i][2], color: NPC_COLORS[i], look: i, hidden: false }));
   return {
     running: false, over: false, paused: false,
     min: 0,                                    // in-game minutes since 09:00
@@ -174,7 +174,7 @@ function newState() {
     nextEm: 20, emUsed: {},
     uid: 0, colorIdx: 0,
     stats: { done: 0, failed: 0, signed: 0, emergencies: 0 },
-    toastQ: [], toastT: 0, fade: 0,
+    toastQ: [], toastT: 0, toastCur: null, toastChars: 0, fade: 0, steps: 0,
   };
 }
 
@@ -354,7 +354,7 @@ function spawnTask(key) {
   if (task.onStart && !task.onStart(task)) return false;
   initStep(task);
   S.tasks.push(task);
-  toast((task.kind === 'emergency' ? '⚠ ' : '★ ') + task.title, 3200);
+  toast((task.kind === 'emergency' ? '⚠ ' : '★ ') + task.title, 3200, 'phone');
   if (navigator.vibrate) navigator.vibrate(task.kind === 'emergency' ? [80, 60, 80] : 60);
   return true;
 }
@@ -417,7 +417,7 @@ function spawnVisitor(name) {
   }
   cands.sort((a, b) => a.d - b.d);
   if (!cands.length) return null;
-  const n = { name, kind: 'visitor', floor: 0, x: cands[0].x, y: cands[0].y, color: '#fff', hidden: false };
+  const n = { name, kind: 'visitor', floor: 0, x: cands[0].x, y: cands[0].y, color: '#b8c4d6', look: Math.floor(Math.random() * 8), hidden: false };
   S.npcs.push(n);
   return n;
 }
@@ -546,7 +546,7 @@ function updatePlayer(dtMs, now) {
   const nx = p.x + dx, ny = p.y + dy;
   if (walkable(S.floor, nx, ny)) {
     if (S.follower) { const fo = S.follower; fo.fx = fo.npc.x; fo.fy = fo.npc.y; fo.npc.x = p.x; fo.npc.y = p.y; }
-    p.fx = p.x; p.fy = p.y; p.x = nx; p.y = ny; p.t = 0;
+    p.fx = p.x; p.fy = p.y; p.x = nx; p.y = ny; p.t = 0; S.steps++;
   } else {
     const hit = hitAt(S.floor, nx, ny);
     if (hit && (lastBump.key !== hit.key || now - lastBump.time > 700)) { lastBump = { key: hit.key, time: now }; interact(hit); }
@@ -581,17 +581,57 @@ function update(dt, now) {
 }
 
 // ===================== Toasts =====================
-const toastEl = document.getElementById('toast');
-function toast(msg, ms = 1800) {
-  S.toastQ.push({ msg, ms });
+// Messages show in a dialog box with the speaker's portrait.
+// "Name: text" is spoken by that resident/visitor; who='phone' is an incoming task; anything else is Maike.
+const dialogEl = document.getElementById('dialog'), dnameEl = document.getElementById('dname'), dtextEl = document.getElementById('dtext');
+const portraitCtx = document.getElementById('portrait').getContext('2d');
+const TYPE_CPS = 70; // typewriter characters per second
+function toast(msg, ms = 1800, who) {
+  if (!who) {
+    const m = msg.match(/^([A-Z][A-Za-z-]+): ([\s\S]+)$/);
+    if (m && S.npcs.some((n) => n.name === m[1])) { who = m[1]; msg = m[2]; }
+    else who = 'Maike';
+  }
+  ms = Math.max(ms, 900 + msg.length * 1000 / TYPE_CPS + msg.length * 25);
+  S.toastQ.push({ msg, ms, who });
   if (S.toastQ.length > 3) S.toastQ.splice(0, S.toastQ.length - 3); // don't fall far behind
 }
-function updateToast(dt) {
-  if (S.toastT > 0) { S.toastT -= dt * 1000; if (S.toastT > 0) return; }
-  const next = S.toastQ.shift();
-  if (next) { toastEl.textContent = next.msg; toastEl.style.display = 'block'; S.toastT = next.ms; }
-  else toastEl.style.display = 'none';
+function portraitFor(who) {
+  if (who === 'Maike') return MAIKE.portrait;
+  if (who === 'phone') return PHONE_PORTRAIT;
+  const n = S.npcs.find((n) => n.name === who);
+  return n ? npcSprites(n.kind + ':' + n.name, n.look, n.color).portrait : PHONE_PORTRAIT;
 }
+function showDialog(item) {
+  S.toastCur = item; S.toastChars = 0; S.toastT = item.ms;
+  dnameEl.textContent = item.who === 'phone' ? 'New task!' : item.who;
+  dtextEl.textContent = '';
+  portraitCtx.clearRect(0, 0, 32, 32);
+  portraitCtx.drawImage(portraitFor(item.who), 0, 0);
+  dialogEl.style.display = 'flex';
+}
+function updateToast(dt) {
+  const cur = S.toastCur;
+  if (cur) {
+    if (S.toastChars < cur.msg.length) {
+      S.toastChars = Math.min(cur.msg.length, S.toastChars + dt * TYPE_CPS);
+      dtextEl.textContent = cur.msg.slice(0, Math.floor(S.toastChars));
+    }
+    S.toastT -= dt * 1000;
+    if (S.toastT > 0) return;
+  }
+  const next = S.toastQ.shift();
+  if (next) showDialog(next);
+  else { S.toastCur = null; dialogEl.style.display = 'none'; }
+}
+// Tap the dialog to finish typing / skip to the next message
+dialogEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const cur = S.toastCur;
+  if (!cur) return;
+  if (S.toastChars < cur.msg.length) { S.toastChars = cur.msg.length; dtextEl.textContent = cur.msg; S.toastT = Math.min(S.toastT, 1500); }
+  else S.toastT = 0;
+});
 
 // ===================== Render =====================
 const cv = document.getElementById('c');
@@ -644,23 +684,18 @@ function render(now) {
   }
 
   // npcs
-  const drawPerson = (x, y, body, hair, letter) => {
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + 3, y + 13, 10, 2);
-    ctx.fillStyle = body; ctx.fillRect(x + 3, y + 3, 10, 11);
-    if (hair) { ctx.fillStyle = hair; ctx.fillRect(x + 3, y + 2, 10, 4); }
-    if (letter) { ctx.fillStyle = '#111'; ctx.font = 'bold 7px monospace'; ctx.fillText(letter, x + 8, y + 10); }
-  };
   for (const n of S.npcs) {
     if (n.hidden || n.floor !== S.floor) continue;
     let x = n.x * T, y = n.y * T;
     if (S.follower && S.follower.npc === n) { x = (S.follower.fx + (n.x - S.follower.fx) * p.t) * T; y = (S.follower.fy + (n.y - S.follower.fy) * p.t) * T; }
-    drawPerson(x, y, n.color, n.kind === 'visitor' ? '#555' : null, n.name[0]);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 3, y + 14, 10, 2);
+    ctx.drawImage(npcSprites(n.kind + ':' + n.name, n.look, n.color).sprite, Math.round(x), Math.round(y) - 1);
   }
 
-  // Maike: blonde pixie cut + facing nub
-  drawPerson(px, py, '#2d6a8f', '#f5d76e', null);
-  const [fdx, fdy] = DIRS[p.dir];
-  ctx.fillStyle = '#f5d76e'; ctx.fillRect(px + 7 + fdx * 6, py + 8 + fdy * 6, 2, 2);
+  // Maike: 4 directions, walk cycle idle/a/idle/b alternating per step
+  const frame = p.t < 1 ? (S.steps % 2 ? 1 : 3) : 0;
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(px + 3, py + 14, 10, 2);
+  ctx.drawImage(MAIKE[p.dir][frame], Math.round(px), Math.round(py) - 1);
 
   ctx.restore();
 

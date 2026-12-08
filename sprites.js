@@ -1,0 +1,259 @@
+'use strict';
+// Hand-authored pixel art as text grids. One character = one pixel.
+// Symmetric pieces are written as the LEFT half only and mirrored (see mirror()).
+
+const PALETTE = {
+  k: '#3b2b3b', // outline
+  h: '#fbf4cf', // platinum hair
+  H: '#e2d095', // hair shade
+  s: '#f8d0b4', // skin
+  S: '#e9a88e', // skin shade
+  c: '#f29a9a', // rosy cheeks
+  e: '#2a1f2e', // eyes
+  l: '#ffffff', // eye highlight
+  m: '#9a3346', // mouth
+  t: '#ffffff', // teeth
+  g: '#c9e6b1', // light green shirt
+  G: '#9fc68a', // shirt shade
+  w: '#ffffff', // pearls
+  o: '#e8b64a', // gold heart
+  p: '#4b5875', // trousers
+  b: '#3a2f2f', // shoes
+};
+
+const mirror = (rows) => rows.map((r) => r + [...r].reverse().join(''));
+const flipH = (rows) => rows.map((r) => [...r].reverse().join(''));
+
+// ---------- Maike portrait (32x32, for dialog boxes) ----------
+const MAIKE_PORTRAIT = mirror([
+  '................',
+  '................',
+  '..............k.',
+  '.............khk',
+  '..........k.khhh',
+  '.........khkhhhh',
+  '........khhhhhhh',
+  '.......khhhhhhhh',
+  '......khhhhHhhhh',
+  '.....khhhHhhhhhh',
+  '.....khhHhhhhhhh',
+  '.....khhHhhhhhhh',
+  '.....khhhsssHhhh',
+  '.....khhssssssHh',
+  '.....kHsssssssss',
+  '.....kHsssssssss',
+  '.....kHsssskksss',
+  '.....kHsssslesss',
+  '.....kSsssseesss',
+  '.....kSsccssssss',
+  '.....kSsccsskkkk',
+  '......kSsssskttt',
+  '......kSssssskmm',
+  '.......kSssssskk',
+  '........kkSSssss',
+  '...........kSsss',
+  '......kkgggkSsss',
+  '....kkgggggGkwss',
+  '...kgggggggGgkws',
+  '..kggggggggGggko',
+  '..kgggggggggGggk',
+  '..kggggggggggGgk',
+]);
+
+// ---------- Generic resident portrait (palette-swapped per person) ----------
+const NPC_PORTRAIT = mirror([
+  '................',
+  '................',
+  '................',
+  '................',
+  '..........kkkkkk',
+  '........kkhhhhhh',
+  '.......khhhhhhhh',
+  '......khhhhhhhhh',
+  '.....khhhhhhhhhh',
+  '.....khhhHhhhhhh',
+  '.....khhHhhhhhhh',
+  '.....khhHhhhhhhh',
+  '.....khhhhhhhhhh',
+  '.....khhssssssss',
+  '.....khsssssssss',
+  '.....kHsssssssss',
+  '.....kHsssskksss',
+  '.....kHsssslesss',
+  '.....kSsssseesss',
+  '.....kSsccssssss',
+  '.....kSsccssssss',
+  '......kSssssskkk',
+  '......kSssssssss',
+  '.......kSsssssss',
+  '........kkSSssss',
+  '...........kSsss',
+  '......kkgggkSsss',
+  '....kkgggggGkSss',
+  '...kgggggggGgkSs',
+  '..kggggggggGggkS',
+  '..kgggggggggGggk',
+  '..kggggggggggGgk',
+]);
+
+// ---------- Maike walking sprite (16x16) ----------
+const M_FRONT_TOP = mirror([
+  '......k.',
+  '....k.kh',
+  '...khkhh',
+  '..khhhhh',
+  '..khHhhh',
+  '.khHsssh',
+  '.khsesss',
+  '.kHsesss',
+  '..kcsssk',
+  '...kSsss',
+  '....kkgw',
+  '...kgggg',
+  '..kggGgg',
+  '..ksgggg',
+]);
+const M_BACK_TOP = mirror([
+  '......k.',
+  '....k.kh',
+  '...khkhh',
+  '..khhhhh',
+  '..khHhhh',
+  '.khHhhhh',
+  '.khhhhhh',
+  '.kHhhhhh',
+  '..kHhhhh',
+  '...kSsss',
+  '....kkgg',
+  '...kgggg',
+  '..kggGgg',
+  '..ksgggg',
+]);
+const LEGS_FB = {
+  idle: ['...kppk..kppk...', '...kbbk..kbbk...'],
+  a:    ['...kppk..kbbk...', '...kbbk.........'],
+  b:    ['...kbbk..kppk...', '.........kbbk...'],
+};
+const M_SIDE_TOP = [
+  '.......k........',
+  '.....k.khk......',
+  '....khkhhk......',
+  '...khhhhhhk.....',
+  '..khhhhhhhhk....',
+  '.khHhhhhhsshk...',
+  '.khHhhhhssssk...',
+  '.khHhhhsssesk...',
+  '.kHhhhssssesk...',
+  '..kHhssscssk....',
+  '...kkSsssk......',
+  '....kgggwk......',
+  '...kgggGgk......',
+  '...kggsggk......',
+];
+const LEGS_SIDE = {
+  idle: ['....kpppk.......', '....kbbbbk......'],
+  a:    ['...kpk.kpk......', '..kbbk.kbbk.....'],
+  b:    ['....kppk........', '....kbbbbk......'],
+};
+
+// ---------- NPC sprite (16x16, front, palette-swapped) ----------
+const NPC_FRONT = mirror([
+  '........',
+  '........',
+  '....kkkk',
+  '...khhhh',
+  '..khhhhh',
+  '.khhhhhh',
+  '.khsesss',
+  '.kHsesss',
+  '..kcsssk',
+  '...kSsss',
+  '....kkgg',
+  '...kgggg',
+  '..kggGgg',
+  '..ksgggg',
+]).concat(LEGS_FB.idle);
+
+// ---------- Build canvases ----------
+function buildSprite(rows, overrides = {}) {
+  const h = rows.length, w = rows[0].length;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  rows.forEach((row, y) => {
+    if (row.length !== w) console.warn('sprite row width mismatch', y, row);
+    [...row].forEach((ch, x) => {
+      const col = overrides[ch] || PALETTE[ch];
+      if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+    });
+  });
+  return cv;
+}
+
+const MAIKE = {
+  portrait: buildSprite(MAIKE_PORTRAIT),
+  down: ['idle', 'a', 'idle', 'b'].map((f) => buildSprite(M_FRONT_TOP.concat(LEGS_FB[f]))),
+  up: ['idle', 'a', 'idle', 'b'].map((f) => buildSprite(M_BACK_TOP.concat(LEGS_FB[f]))),
+  right: ['idle', 'a', 'idle', 'b'].map((f) => buildSprite(M_SIDE_TOP.concat(LEGS_SIDE[f]))),
+};
+MAIKE.left = ['idle', 'a', 'idle', 'b'].map((f) => buildSprite(flipH(M_SIDE_TOP.concat(LEGS_SIDE[f]))));
+
+// Resident looks: hair, hair shade, skin, skin shade (shirt colour comes from the NPC colour)
+const LOOKS = [
+  ['#5a3b2a', '#43291c', '#f1c7a8', '#d9a184'],
+  ['#2b2424', '#1a1414', '#c99a76', '#a87b5c'],
+  ['#c46a2e', '#9c4f1f', '#f8d6be', '#e5ae94'],
+  ['#2b2424', '#1a1414', '#8d5b3e', '#70452e'],
+  ['#8a6a4a', '#6b5038', '#f6cdb0', '#e1a88c'],
+  ['#d8d0c8', '#b0a89f', '#f1c7a8', '#d9a184'],
+  ['#2b2424', '#1a1414', '#e8bf98', '#cf9e78'],
+  ['#e8c46a', '#c9a24c', '#f8d6be', '#e5ae94'],
+];
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+  return '#' + [ch(n >> 16), ch((n >> 8) & 255), ch(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+const npcCache = {};
+function npcSprites(key, lookIdx, shirt) {
+  if (npcCache[key]) return npcCache[key];
+  const [hh, hH, ss, sS] = LOOKS[lookIdx % LOOKS.length];
+  const ov = { h: hh, H: hH, s: ss, S: sS, g: shirt, G: shade(shirt, 0.8), c: shade(ss, 0.93) };
+  return (npcCache[key] = { sprite: buildSprite(NPC_FRONT, ov), portrait: buildSprite(NPC_PORTRAIT, ov) });
+}
+
+// Little phone icon for incoming-task notifications
+const PHONE_PORTRAIT = buildSprite([
+  '................................',
+  '................................',
+  '.........kkkkkkkkkkkkkk.........',
+  '........kbbbbbbbbbbbbbbk........',
+  '........kbbbbbkkkkbbbbbk........',
+  '........kbbbbbbbbbbbbbbk........',
+  '........kbllllllllllllbk........',
+  '........kbllllllllllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllllllllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllloolllllbk........',
+  '........kbllllllllllllbk........',
+  '........kbllllllllllllbk........',
+  '........kbllllllllllllbk........',
+  '........kbbbbbbbbbbbbbbk........',
+  '........kbbbbbkkkkbbbbbk........',
+  '........kbbbbkbbbbkbbbbk........',
+  '........kbbbbbkkkkbbbbbk........',
+  '........kbbbbbbbbbbbbbbk........',
+  '.........kkkkkkkkkkkkkk.........',
+  '................................',
+  '................................',
+  '................................',
+].map((r) => r.replace(/o/g, 'm')), { l: '#fff3c4', m: '#d23a4a' });
