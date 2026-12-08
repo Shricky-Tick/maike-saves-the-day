@@ -304,6 +304,16 @@ function drawTile(c, f, x, y) {
       else if (h === 1) { R(c, ox + 4, oy + 6, 3, 3, C.white); R(c, ox + 9, oy + 5, 3, 3, C.white); } // cups
       break;
     }
+    case 'i': { // high bar table along the kitchen wall, with stools
+      const n = nb(['i']);
+      const l = n.w ? 0 : 1, r = n.e ? 16 : 15;
+      R(c, ox + l, oy + 7, r - l, 2, C.shadow);
+      R(c, ox + l, oy + 1, r - l, 6, C.outline); R(c, ox + l + (n.w ? 0 : 1), oy + 2, r - l - (n.w ? 0 : 1) - (n.e ? 0 : 1), 4, C.tableWood);
+      R(c, ox + l + (n.w ? 0 : 1), oy + 2, r - l - (n.w ? 0 : 1) - (n.e ? 0 : 1), 1, C.tableWoodHi);
+      R(c, ox + 5, oy + 9, 6, 5, C.outline); R(c, ox + 6, oy + 10, 4, 3, '#2e2a30'); R(c, ox + 7, oy + 10, 2, 1, '#5a5360'); // stool
+      if (!n.e) { R(c, ox + 9, oy + 3, 3, 2, C.white); } // a cup
+      break;
+    }
     case 'J': { // mailboxes + parcel shelf by the entrance
       R(c, ox + 1, oy + 1, 14, 14, C.outline); R(c, ox + 2, oy + 2, 12, 12, '#b9bec7');
       for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { R(c, ox + 3 + j * 6, oy + 3 + i * 4, 4, 3, '#9aa0aa'); R(c, ox + 4 + j * 6, oy + 4 + i * 4, 2, 1, C.outline); }

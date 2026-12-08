@@ -60,10 +60,10 @@ const GROUND = [
 // long counter (brunch is served here) running north from the tea cupboard and coffee machine.
 // Kitchen bottom-left: fridge, dishwasher with the sink to its right, fire exit on the west wall.
 // Lounge: grey couch + black armchair on a carpet with a black coffee table between them; lamps by the couch and the standing desk.
-// One fridge top-left, the other next to the dishwasher.
+// One fridge top-left, the other next to the dishwasher. Kitchen poster wall right of the top fridge, then a bar table along that wall.
 // Frank's and Juan-Claude's fixed desks on the east wall.
 const UPSTAIRS = [
-  '        ##x#############4##  ',
+  '        ##x################  ',
   '        #..N#TTTTTTTTTT...#  ',
   '        #kkN#.............Vvv',
   '        #kkN#.............#  ',
@@ -74,8 +74,8 @@ const UPSTAIRS = [
   '        #..N#7............#  ',
   '        #..B#Cqqqq.......T#  ',
   '        #..Q#Cnnqq.......T#  ',
-  '#########..O#Cqqgq........#  ',
-  '#F..........#.qqqq.......T#  ',
+  '##4######..O#Cqqgq........#  ',
+  '#F..iii.....#.qqqq.......T#  ',
   'x...........#............T#  ',
   '#...FZZS...._....sss8.....#  ',
   '###########################  ',
@@ -114,6 +114,7 @@ const LEGEND = {
   'Q': { solid: 1, color: '#a0785a', spot: 'cupboard', code: 'Cu' },
   'k': { solid: 1, color: '#c8a27a', spot: 'kitchentable' },
   'N': { solid: 1, color: '#d9c4a5', spot: 'counter' },
+  'i': { solid: 1, color: '#a0785a', spot: 'bartable' },
   'B': { solid: 1, color: '#d9c4a5', spot: 'brunchcounter' },
   'q': { color: '#b7c3cf' },
   'n': { solid: 1, color: '#2e2a30', spot: 'coffeetable' },
@@ -153,13 +154,14 @@ const SPOTS = {
   cupboard: { label: 'Tea supplies', flavor: ['The tea supplies, right next to the coffee machine.'] },
   kitchentable: { label: 'Dining table', flavor: ['The kitchen dining table. Lunch-break headquarters.'] },
   brunchcounter: { label: 'Brunch counter (above the tea)', flavor: ['The brunch spot on the counter, right above the tea station.'] },
+  bartable: { label: 'Bar table', flavor: ['The high bar table. Perfect for a standing coffee and gossip.'] },
   counter: { label: 'Kitchen counter', flavor: ['The long kitchen counter. On brunch day this is where the magic happens.'] },
   coffeetable: { label: 'Coffee table', flavor: ['A small black coffee table. Someone left a design magazine.'] },
   fireexit: { label: 'Fire exit', flavor: ['Fire exit. Kept clear, thanks to you.'] },
   mailbox: { label: 'Parcel shelf', flavor: ['The mailboxes and parcel shelf by the entrance.'] },
   poster2: { label: 'Poster wall', flavor: ['A community poster.'] },
   poster3: { label: 'Poster wall', flavor: ['A community poster.'] },
-  poster4: { label: 'Poster wall (upstairs)', flavor: ['A community poster.'] },
+  poster4: { label: 'Poster wall (kitchen)', flavor: ['A community poster, right next to the fridge.'] },
   lamp1: { label: 'Lamp by the couch', flavor: ['A cosy floor lamp.'] }, lamp2: { label: 'Lamp by the standing desks', flavor: ['A floor lamp.'] },
   lamp3: { label: 'Lamp by the couch (upstairs)', flavor: ['A cosy floor lamp.'] }, lamp4: { label: 'Lamp by the standing desk (upstairs)', flavor: ['A floor lamp.'] },
 };

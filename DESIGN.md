@@ -27,7 +27,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - **Frank** and **Juan-Claude** have fixed desks on the east wall. Everyone else gets a random seat each game.
 - West corridor = kitchen. At the top: fire exit and a **white oval dining table**. A **long counter** runs north along the wall.
   **Brunch goes on the counter just above the tea station**, which sits above the coffee machine.
-- Kitchen bottom-left: one fridge in the corner, the other fridge next to the dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
+- Kitchen bottom-left: a community poster wall right of the top fridge, then a decorative bar table along that wall (the poster stays reachable); one fridge in the corner, the other fridge next to the dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
 
 ## Core loop
 1. **Tutorial = the first quest.** A visitor arrives. Maike gives the tour: meeting room → printer → supplies room → kitchen upstairs → phone (welcome email) → back to the entrance. Tips explain controls, markers, edge arrows, the stairs and the phone. **The clock is frozen during the tour.** There is a "Skip the tour" button for replays.
@@ -62,7 +62,7 @@ Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
 | Quest | Steps |
 |---|---|
 | Tutorial tour | see Core loop |
-| Posters | take down the 3 old community posters (W.C. corridor wall, north wall by the stairs, upstairs; any order) → print new ones → hang them on the same walls |
+| Posters | take down the 3 old community posters (W.C. corridor wall, north wall by the stairs, kitchen wall right of the top fridge; any order) → print new ones → hang them on the same walls |
 | Tour (later visitors) | welcome at the entrance → meeting room pitch → kitchen → see them out |
 | Brunch | 📱 order Brötchen & veggies from Edeka → meet the delivery at the entrance → set up on the counter above the tea (the food stays there for the rest of the day) |
 | Cinema night | projector from supplies → set up at the couch → 📱 announce in the community chat |
