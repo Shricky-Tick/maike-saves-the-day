@@ -8,6 +8,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - Top-down, tile-grid, retro handheld-RPG style. Original pixel art: cozy and cute, not realistic.
 - 16 px tiles, 11×10 tile viewport, scaled up with crisp pixels. Pastel UI on a dusky lavender background.
 - Maike: platinum spiky pixie cut, rosy cheeks, mint-green shirt, pearl necklace with a gold heart.
+- Dialog portraits have human eyes: brows, lash line, whites, a warm-brown iris with a highlight, and a pupil.
 - The office is drawn from photos and sketches: concrete floor, ochre plaster wall, mustard armchairs, green couch, persian rug, chandelier, big window, glass meeting room.
 
 ## The office (two maps, from the floor-plan sketches)
@@ -23,7 +24,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 
 **Upstairs**
 - Stairs arrive top-right. A long table row along the north wall, a second row with the bookshelf.
-- Lounge: **grey couch** and a **black armchair** on a carpet, with a black coffee table (2 tiles) between them. Floor lamps stand by the couch and by the standing desk.
+- Lounge: **grey couch** and a **black armchair** on a carpet, with a black coffee table between them (2 tiles, running lengthwise in front of the couch). Floor lamps stand by the couch and by the standing desk.
 - **Frank** and **Juan-Claude** have fixed desks on the east wall. Everyone else gets a random seat each game.
 - West corridor = kitchen (4 tiles wide). At the top: fire exit and a **white oval dining table**, with a free path along the counter so the **fire exit is never blocked**. A **long counter** runs north along the wall.
   **Brunch goes on the counter just above the tea station**, which sits above the coffee machine.

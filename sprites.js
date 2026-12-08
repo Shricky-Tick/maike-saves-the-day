@@ -19,12 +19,14 @@ const PALETTE = {
   o: '#e8b64a', // gold heart
   p: '#4b5875', // trousers
   b: '#3a2f2f', // shoes
+  i: '#7a5a3c', // iris (warm brown)
 };
 
 const mirror = (rows) => rows.map((r) => r + [...r].reverse().join(''));
 const flipH = (rows) => rows.map((r) => [...r].reverse().join(''));
 
 // ---------- Maike portrait (32x32, for dialog boxes) ----------
+// Eyes (left half, mirrored): brow, gap, lash line, [white iris highlight white], [white pupil iris white], soft lower lid.
 const MAIKE_PORTRAIT = mirror([
   '................',
   '................',
@@ -40,12 +42,12 @@ const MAIKE_PORTRAIT = mirror([
   '.....khhHhhhhhhh',
   '.....khhhsssHhhh',
   '.....khhssssssHh',
+  '.....kHsssHHHHss',
   '.....kHsssssssss',
-  '.....kHsssssssss',
-  '.....kHsssseesss',
-  '.....kHssselesss',
-  '.....kSssseeesss',
-  '.....kSsccseesss',
+  '.....kHssskkkkss',
+  '.....kHssswilwss',
+  '.....kSssswiewss',
+  '.....kSsccsSSsss',
   '.....kSsccsskkkk',
   '......kSsssskttt',
   '......kSssssskmm',
@@ -76,12 +78,12 @@ const NPC_PORTRAIT = mirror([
   '.....khhHhhhhhhh',
   '.....khhhhhhhhhh',
   '.....khhssssssss',
-  '.....khsssssssss',
+  '.....khsssHHHHss',
   '.....kHsssssssss',
-  '.....kHsssseesss',
-  '.....kHssselesss',
-  '.....kSssseeesss',
-  '.....kSsccseesss',
+  '.....kHssskkkkss',
+  '.....kHssswilwss',
+  '.....kSssswiewss',
+  '.....kSsccsSSsss',
   '.....kSsccssssss',
   '......kSssssskkk',
   '......kSssssssss',

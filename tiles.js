@@ -286,14 +286,16 @@ function drawTile(c, f, x, y) {
       R(c, ox + 4, oy + 6, 5, 1, '#5a5360');
       break;
     }
-    case 'n': { // black coffee table (2 tiles)
+    case 'n': { // black coffee table (2 tiles; merges horizontally or vertically)
       const n = nb(['n']);
-      const l = n.w ? 0 : 2, r = n.e ? 16 : 14;
-      R(c, ox + l, oy + 12, r - l, 2, C.shadow);
-      R(c, ox + l, oy + 3, r - l, 9, '#141116'); R(c, ox + l + (n.w ? 0 : 1), oy + 4, r - l - (n.w ? 0 : 1) - (n.e ? 0 : 1), 7, '#3a343e');
-      R(c, ox + l + (n.w ? 0 : 1), oy + 4, r - l - (n.w ? 0 : 1) - (n.e ? 0 : 1), 1, '#5a5360');
-      if (!n.e) { R(c, ox + 6, oy + 6, 4, 3, '#ff9fb8'); R(c, ox + 7, oy + 7, 2, 1, C.white); } // a magazine
-      else { R(c, ox + 7, oy + 6, 3, 3, C.white); R(c, ox + 8, oy + 7, 1, 1, C.coffee); } // a mug
+      const l = n.w ? 0 : 3, r = n.e ? 16 : 13, t = n.n ? 0 : 3, b = n.s ? 16 : 12;
+      if (!n.s) R(c, ox + l, oy + b, r - l, 2, C.shadow);
+      R(c, ox + l, oy + t, r - l, b - t, '#141116');
+      const il = l + (n.w ? 0 : 1), ir = r - (n.e ? 0 : 1), it = t + (n.n ? 0 : 1), ib = b - (n.s ? 0 : 1);
+      R(c, ox + il, oy + it, ir - il, ib - it, '#3a343e');
+      if (!n.n) R(c, ox + il, oy + it, ir - il, 1, '#5a5360');
+      if (!n.s) { R(c, ox + 6, oy + 6, 4, 3, '#ff9fb8'); R(c, ox + 7, oy + 7, 2, 1, C.white); } // a magazine
+      else { R(c, ox + 6, oy + 7, 3, 3, C.white); R(c, ox + 7, oy + 8, 1, 1, C.coffee); }     // a mug
       break;
     }
     case 'N': case 'B': { // long kitchen counter running north ('B' = the brunch spot above the tea)
