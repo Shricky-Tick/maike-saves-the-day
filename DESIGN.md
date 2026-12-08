@@ -1,65 +1,94 @@
-# Maike Saves the Day in the Office
+# Maike Saves the Day in the Office: game design
 
 A Secret Santa gift game for Maike, community coordinator at the Bundesallee coworking space.
-The game opens from a QR code, so it is **phone first**. It is also playable on a laptop with the keyboard.
-**Delivery: December 11, 2026.**
+It opens from a QR code, so it is **phone first**. It is also playable on a laptop with the keyboard.
+**Delivery: December 11, 2026.** For engineering and maintenance notes, see `AGENTS.md`.
 
 ## Look and feel
-- Top-down, tile-grid, retro handheld-RPG style. Original pixel art, cozy, not realistic.
-- Internal resolution: 16 px tiles, 11×10 tile viewport, scaled up with crisp pixels.
-- Phase 1 (now): coloured squares only, so we can tune the mechanics. Phase 2: pixel sprites (Maike: blonde pixie cut, slim face), office tiles taken from the photos (mustard chairs, green couch, chandelier, big wooden table, concrete floor, ochre wall, big window).
+- Top-down, tile-grid, retro handheld-RPG style. Original pixel art: cozy and cute, not realistic.
+- 16 px tiles, 11×10 tile viewport, scaled up with crisp pixels. Pastel UI on a dusky lavender background.
+- Maike: platinum spiky pixie cut, rosy cheeks, mint-green shirt, pearl necklace with a gold heart.
+- The office is drawn from photos and sketches: concrete floor, ochre plaster wall, mustard armchairs, green couch, persian rug, chandelier, big window, glass meeting room.
 
-## The office (two maps)
-Built from Gabriele's floor-plan sketches (Dec 8), so Maike can find her way around.
-**Ground floor**:
-- Entrance in the top-right nook, big window along the east wall, persian rug with mustard armchairs and the green couch against the window.
-- Printer table at the top with the stairs starting just to its right.
-- Three work tables, plus the two joined tables: the big brunch table on top and Maike's desk (with the router) below it. The chandelier hangs nearby.
-- Glass meeting room in the south-west, standing desks along the south wall.
+## The office (two maps, from the floor-plan sketches)
+**Ground floor**
+- Entrance in the top-right nook, with the coat rack and the parcel shelf (mailboxes) next to it.
+- Big window along the east wall. The green couch stands against it, with the mustard armchairs on the persian rug.
+- Printer table at the top. The router sits on a small table to its left. The **stairs start just right of the printer**.
+- Three work tables in the west wing. Residents sit **on the left side only, facing the window**.
+- Two joined work tables in the middle (the sketch calls them "Desk"; they are ordinary work tables). The chandelier hangs nearby.
+- Glass meeting room in the south-west. Standing desks along the south wall.
 - **Supplies room** through the door in the top-left of the north wall.
 - **W.C.**: down the corridor in the bottom-left corner, then left.
 
-**Upstairs**:
-- Stairs arrive top-right. Long table row along the north wall, a second row with the bookshelf.
-- Couch and an angled green armchair. Fixed desks on the east wall: **Frank** and **Juan-Claude** always sit there.
-- A corridor on the west side with the coffee machine, then the **kitchen** in the bottom-left (fridge, cupboard, sink, dishwasher). The door to the main room is at the bottom.
-
-Walking onto the stairs switches maps with a quick fade.
+**Upstairs**
+- Stairs arrive top-right. A long table row along the north wall, a second row with the bookshelf.
+- Lounge: **grey couch** and an armchair on a carpet, with a **small black coffee table** between them.
+- **Frank** and **Juan-Claude** have fixed desks on the east wall. Everyone else gets a random seat each game.
+- West corridor = kitchen. At the top: fire exit and dining table. A **long counter** runs north along the wall: brunch is served here.
+  At its south end are the **tea supplies**, then the **coffee machine**.
+- Kitchen bottom-left: fridge, dishwasher with the sink to its right, and a fire exit on the west wall. The door to the main room is at the bottom.
 
 ## Core loop
-- One work day, 09:00 to 18:00, takes about 6 minutes of real time (1 in-game hour = 40 s).
-- Tasks arrive as notifications: a vibration, a toast, and a card in the task list. Each card shows its timer and the next step.
-- **Office Mood** (0–100) drains while tasks are open. Emergencies drain it faster.
-  A failed task costs a big chunk. A finished task gives a little back.
-- **Lose**: the mood hits 0, so the office descends into chaos and Maike is sent home.
-- **Win**: you reach 18:00. The report card shows your stats and a title.
-- Maike carries at most **2 items** at once. Juggling what you carry is part of the challenge.
-- Moving: on-screen D-pad, plus a B button to run. Walking into something interacts with it, and the A button does the same.
-- Markers float over the current target of every task, in that task's colour. A marker on the stairs means "it's on the other floor".
+1. **Tutorial = the first quest.** A visitor arrives. Maike gives the tour: meeting room → printer → supplies room → kitchen upstairs → phone (welcome email) → back to the entrance. Tips explain controls, markers, edge arrows, the stairs and the phone. **The clock is frozen during the tour.** There is a "Skip the tour" button for replays.
+2. Then the day runs from 09:00 to 18:00, about 9 minutes of real time.
+3. Quests arrive on Maike's phone. **At most 2 are on screen at once.** Extra quests wait in a queue, and their timers don't run while they wait. After each finished quest there's a short breather before the next one appears.
+4. **Office Mood** (0–100) drains slowly while quests are open. Emergencies drain it faster. Failing a quest costs 15. Finishing one gives 8 back.
+5. **Lose**: mood hits 0 ("even heroes need a break; without Maike the office falls apart"). **Win**: reach 18:00, then get a title on the report card.
+6. Maike carries up to **3 items**.
 
-## Tone
-Maike is the coordinator and the hero: she organises, fixes, decides and rescues. **She never cleans up after people or serves them.** Every task is framed as her saving the day.
+**Finding your way**
+- A speech bubble in the quest colour floats over each target.
+- A bubble on the stairs means the target is on the other floor.
+- When a target is off-screen, a pulsing arrow at the screen edge points to it.
+- A bubble above Maike means "use your phone".
+
+**Controls**: D-pad to walk. Walking into something interacts with it. A = interact. Hold B = run. The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
+
+## Tone (important)
+Maike is the coordinator and the **hero**: she organises, fixes, decides and rescues.
+**She never cleans up after people or serves them** (no plunging toilets, no bringing someone a cup of tea).
+Calls, orders and bookings happen on her phone. She has **no fixed desk**: she works everywhere.
 
 ## Secret Santa
-The giver stays anonymous. Gabriele is just one of the residents, with no hints. A hidden note in the coat rack (talk to it 3 times) says Merry Christmas from "your Secret Santa". The end screen hints that something is hidden there.
+The giver stays anonymous. Gabriele is an ordinary resident, with no hints anywhere, including code comments (the JS is public once deployed).
+A hidden note in the coat rack (walk into it 3 times) wishes Merry Christmas from "your Secret Santa". The end screen hints at it.
 
 ## Residents
-The people who work there are **residents** (working nickname: *Bundesallies*).
 Gabriele, Peter, Michael, Amal, Bruno, Charlotte, Ching, Dekel, Frank, Juan-Claude, Nina.
+Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
 
-## Task types
-| Type | Shape | Examples |
-|---|---|---|
-| Chore chain | visit spots in order or in any order, sometimes carrying items | Posters: take down 3 old ones → print → hang 3 new ones |
-| Escort | a visitor follows you between stops | Tour: greet at the door → pitch in the meeting room → printer → kitchen upstairs → walk them out |
-| Event setup | fetch items and deliver them to the event area | Brunch (croissants and coffee to the big table), Cinema night (projector and popcorn to the couch) |
-| Emergency | short timer, 1–3 steps | printer rescue (then teach the resident the trick), out of black tea (Michael: restock from her secret reserve), fork in the socket (Peter: reset the fuse box, bring back the light), Wi-Fi down, flooding W.C. (call the plumber, close it off, let them in), laptop at 2% before an investor call (Juan-Claude), locked out (Bruno), double-booked meeting room, dishwasher flood (shut the valve, book the repair), coffee machine reset (Nina), Fridge Amnesty notice, speakerphone in the quiet zone (Frank), mystery parcels |
+## Quests
+| Quest | Steps |
+|---|---|
+| Tutorial tour | see Core loop |
+| Posters | take down 3 old community posters (any order) → print new ones → hang them on the same walls |
+| Tour (later visitors) | welcome at the entrance → meeting room pitch → kitchen → see them out |
+| Brunch | 📱 order from the bakery → meet the delivery at the entrance → set up on the kitchen counter |
+| Cinema night | projector from supplies → set up at the couch → 📱 announce in the community chat |
+| Printer emergency | rescue the printer → teach the resident the trick |
+| Black tea (Michael) | secret tea reserve in supplies → restock the tea supplies by the coffee machine |
+| Fork in the socket (Peter) | lights go out (dark screen) → supplies: reset the fuses and grab bulbs → new bulb in every lamp (4, one upstairs) |
+| Wi-Fi down | rescue the router |
+| W.C. flooding | 📱 call the plumber → close off the W.C. → let the plumber in at the entrance |
+| Laptop at 2% (Juan-Claude) | lost & found in supplies → bring him the charger |
+| Locked out (Bruno) | let him in at the entrance |
+| Double-booked meeting room | sort it out in the meeting room |
+| Dishwasher flood | shut the valve at the dishwasher → 📱 book the repair |
+| Coffee machine (Nina) | legendary three-button reset |
+| Fridge alive | print a Fridge Amnesty notice → put it on the fridge |
+| Speakerphone (Frank) | one look and he moves to the phone booth |
+| Mystery parcels | meet the courier at the entrance → sort them onto the parcel shelf |
 
-The big events are scheduled (posters in the morning, brunch before noon, tours spread through the day, cinema setup in the afternoon). Emergencies arrive randomly and get more frequent as the day goes on.
+## Feedback log
+- **Dec 8, first playtest**: too fast and overwhelming → slower clock, quest queue (max 2), longer timers, tutorial tour.
+  Old posters looked like newspapers → now faded community posters.
+  The invented brunch table was removed (brunch is on the kitchen counter).
+  The fork quest was unclear → clearer hints, 3 hand slots.
 
 ## Roadmap
-1. ✅ Squares prototype: map, movement, task engine, mood, win/lose, phone controls.
-2. Tune difficulty by playing it (timers, drain, emergency frequency).
-3. ✅ Pixel art: Maike (sprite + portrait), residents, portrait dialog box, office tiles from the photos (rug, armchairs, couch, chandelier, painting), sparkles and hearts, pastel UI.
-4. Juice: sounds, little animations, end-of-day report card.
-5. Deploy on Vercel from GitHub (`.vercelignore` keeps photos, .blend and tools offline) and make the QR code.
+1. ✅ Prototype, task engine, phone controls.
+2. ✅ Pixel art, tiles, dialog portraits, pastel UI.
+3. ✅ Pacing pass + tutorial (needs another playtest).
+4. ⬜ Sound effects (chiptune blips, quest jingle, success fanfare) and more juice.
+5. ⬜ Deploy on Vercel + QR code.

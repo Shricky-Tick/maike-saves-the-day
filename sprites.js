@@ -214,12 +214,48 @@ function shade(hex, f) {
   const ch = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
   return '#' + [ch(n >> 16), ch((n >> 8) & 255), ch(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
+// NPCs facing other directions (they sit at desks facing their table)
+const NPC_SIDE_TOP = [
+  '................',
+  '................',
+  '....kkkkkk......',
+  '...khhhhhhk.....',
+  '..khhhhhhhhk....',
+].concat(M_SIDE_TOP.slice(5).map((r) => r.replace(/w/g, 'g')));
+const NPC_BACK_TOP = mirror([
+  '........', '........', '....kkkk', '...khhhh', '..khhhhh', '.khhhhhh', '.khhhhhh',
+  '.kHhhhhh', '.kHhhhhh', '..kHhhhh', '...kSsss', '....kkgg', '...kgggg', '..ksgGgg',
+]);
+const NPC_FRONT_TOP = NPC_FRONT.slice(0, 14);
+
+// Caps ('a' = cap, 'A' = brim/shade): replace the top rows of a sprite
+const withRows = (rows, start, repl) => rows.map((r, i) => (i >= start && i < start + repl.length ? repl[i - start] : r));
+const CAP = {
+  front: (rows) => withRows(rows, 2, mirror(['....kkkk', '...kaaaa', '..kaaaaa', '.kAAAAAA'])),
+  back: (rows) => withRows(rows, 2, mirror(['....kkkk', '...kaaaa', '..kaaaaa', '.kaaaaaa', '.kAhhhhh'])),
+  side: (rows) => withRows(rows, 2, ['....kkkk........', '...kaaaak.......', '..kaaaaaak......', '.kaaaaaaaAAAk...']),
+  portrait: (rows) => withRows(rows, 4, mirror([
+    '.........kkkkkkk', '........kkaaaaaa', '.......kaaaaaaaa', '......kaaaaaaaaa', '.....kaaaaaaaaaa',
+    '.....kaaaaaaaaaa', '.....kAAAAAAAAAA', '....kAAAAAAAAAAA', '.....khhhhhhhhhh',
+  ])),
+};
+
 const npcCache = {};
-function npcSprites(key, lookIdx, shirt) {
+// style (optional): { look: [hair, hairShade, skin, skinShade], cap: [cap, capShade] }
+function npcSprites(key, lookIdx, shirt, style) {
   if (npcCache[key]) return npcCache[key];
-  const [hh, hH, ss, sS] = LOOKS[lookIdx % LOOKS.length];
+  const [hh, hH, ss, sS] = (style && style.look) || LOOKS[lookIdx % LOOKS.length];
   const ov = { h: hh, H: hH, s: ss, S: sS, g: shirt, G: shade(shirt, 0.8), c: shade(ss, 0.93) };
-  return (npcCache[key] = { sprite: buildSprite(NPC_FRONT, ov), portrait: buildSprite(NPC_PORTRAIT, ov) });
+  const cap = style && style.cap;
+  if (cap) { ov.a = cap[0]; ov.A = cap[1]; }
+  const legs = LEGS_FB.idle, sideLegs = LEGS_SIDE.idle;
+  const front = NPC_FRONT_TOP.concat(legs), back = NPC_BACK_TOP.concat(legs), side = NPC_SIDE_TOP.concat(sideLegs);
+  const f = cap ? CAP.front(front) : front, b = cap ? CAP.back(back) : back, r = cap ? CAP.side(side) : side;
+  return (npcCache[key] = {
+    down: buildSprite(f, ov), up: buildSprite(b, ov), right: buildSprite(r, ov), left: buildSprite(flipH(r), ov),
+    sprite: buildSprite(f, ov),
+    portrait: buildSprite(cap ? CAP.portrait(NPC_PORTRAIT) : NPC_PORTRAIT, ov),
+  });
 }
 
 // Little phone icon for incoming-task notifications

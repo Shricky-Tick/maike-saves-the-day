@@ -13,4 +13,8 @@ out.appendChild(document.createElement('br'));
 for(const d of ['down','up','left','right']) MAIKE[d].forEach((s,i)=>show(s,6,d+i));
 out.appendChild(document.createElement('br'));
 for(let i=0;i<8;i++) show(npcSprites('n'+i,i,['#e57373','#64b5f6','#81c784','#ffb74d','#ba68c8','#4db6ac','#f06292','#a1887f'][i]).sprite,5,'npc'+i);
+out.appendChild(document.createElement('br'));
+const jc=npcSprites('jc',0,'#dce775',{ look: ['#7a5232', '#5e3e25', '#f6d2b8', '#e3ad94'], cap: ['#3d5a80', '#2c4361'] });
+show(jc.portrait,6,'jc'); for (const d of ['down','up','left','right']) show(jc[d],5,'jc'+d);
+const n0=npcSprites('n0x',0,'#e57373'); for (const d of ['down','up','left','right']) show(n0[d],5,'n'+d);
 </script></body></html>

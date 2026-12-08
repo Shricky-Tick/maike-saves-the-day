@@ -1,0 +1,98 @@
+# AGENTS.md: maintenance guide for agents
+
+A small browser game, **"Maike Saves the Day in the Office"**: a Secret Santa gift for Maike, the community coordinator of a coworking space.
+Delivery: **December 11, 2026**. The game design lives in `DESIGN.md`. Read it before changing gameplay.
+
+## Hard rules
+1. **Privacy**: `hero-character-ref.*` (Maike's photo) is git-ignored and must **never** be committed, published or uploaded anywhere.
+   The office photos and `.blend` files stay out of the deploy (`.vercelignore`).
+2. **Secret Santa**: never reveal who made the game, in game text, code comments, HTML, or anything deployed.
+   The deployed JS is readable by anyone. "Gabriele" is just one resident, with no special lines.
+3. **Tone**: Maike is the hero who organises, fixes and rescues. She never cleans up after people or serves them.
+   Calls, orders and bookings are phone steps. She has no fixed desk. Keep every new quest dignified and kind.
+4. Real people appear as residents. Keep jokes warm and never mean. Respect the look notes (for example, Juan-Claude: white, wears a cap).
+5. **No build step, no dependencies.** Plain HTML, CSS and JS, loaded with `<script>` tags. Keep it that way: it loads instantly from a QR code on a phone.
+6. The dev machine is low-power: no heavy tooling and no rendering pipelines.
+
+## Files
+| File | What |
+|---|---|
+| `index.html` | Layout, all CSS (pastel theme via CSS variables), HUD, dialog box, D-pad/A/B/📱 buttons, title/end overlays. Loads the 3 scripts in order. |
+| `sprites.js` | Hand-authored pixel art as text grids (1 char = 1 px, `PALETTE` maps chars to colours). Symmetric art is written as the left half and mirrored with `mirror()`. Maike: 4 directions × walk cycle (`MAIKE.down/up/left/right[frame]`) + 32 px portrait. `npcSprites(key, look, shirt, style)` builds palette-swapped residents (4 directions + portrait, optional cap). Phone and gift icons. |
+| `tiles.js` | Procedural 16 px office tiles. `drawTile()` has one `case` per map char. Static tiles are drawn once per floor into `floorLayer(f)`. Live bits (posters, lamps, router LED, chandelier) are redrawn every frame. Furniture uses `block()`, which autotiles with same-type neighbours. |
+| `game.js` | Everything else: `CFG` tuning, maps, legend, spots, residents, quests (`TASKS`), queue, interaction, input, update loop, rendering, HUD, dialogs, tutorial, end screen. |
+| `tools/sprites.html` | Dev-only sprite sheet preview (open via the local server). Not deployed. |
+| `DESIGN.md` | Game design, layout notes, quest list, feedback log. |
+
+## Running and testing
+- Serve the folder statically: `python3 -m http.server 8123`, then open `http://localhost:8123`.
+  `.claude/launch.json` has this preset as "game".
+- Use a phone-sized viewport (375×812) to test. The game is phone-first.
+- Debug handle in the browser console: `window.__game`, which exposes `S` (state), `spawnTask(key)`, `startTask(key)`, `interact({key, npc})`, `changeFloor(f)`, `startGame(skipTour)`, `usePhone()` and `CFG`.
+- Regression check used so far (run in the console): start each quest with `startTask(key)`, then repeatedly call `interact` on each current target (`t.steps[t.i].at` or `t.remaining`) until the quest ends. Every quest must finish, leaving `S.darkness === 0`, empty hands and no hidden residents.
+  Also run a BFS from the player start over `walkable()` across both floors (through the stairs) to confirm every spot and resident can be reached.
+
+## Maps
+- `GROUND` and `UPSTAIRS` in `game.js` are arrays of equal-length strings. **Every row must have the same width.** Check this after any edit.
+- `LEGEND` maps chars → `{ solid, color, spot, stairs, poster, lamp }`. `spot` is the interaction id used by quests, and `SPOTS[id]` holds its label and flavor text.
+  Multi-tile objects share one spot id. `SPOT_TILES[id]` lists their tiles, and markers use the first one.
+- Key chars:
+  - Walls: `#` wall, ` ` void, `x` fire exit, `A` painting, `1-4` poster walls.
+  - Floors: `.` floor, `_` doorway, `m`/`d` meeting carpet and door, `r` ground rug, `q` upstairs carpet.
+  - Stairs: `U` up (ground), `V` down (upstairs), `v` decorative steps.
+  - Ground floor: `T` work table, `P` printer, `R` router, `E` entrance, `J` parcel shelf, `H` coat rack, `C` couch, `Y` mustard armchair, `W` window, `M` glass wall, `X` meeting table, `s` standing desk, `p` plant, `K` supplies shelves, `G` W.C. door, `5-8` lamps.
+  - Upstairs: `L` bookshelf, `g` armchair, `n` coffee table, `N` kitchen counter, `Q` tea supplies, `O` coffee machine, `F` fridge, `S` sink, `Z` dishwasher, `k` dining table.
+- Positions hard-coded elsewhere, which you must update if the map changes:
+  - `SEATS` and `FIXED_SEATS` (`[floor, x, y, facing]`)
+  - the player start in `newState()` (`p:`)
+  - the chandelier position in `render()` (`drawChandelier(ctx, 24 * T + 8, 8 * T + 4, …)`)
+  - the arrival tiles in `changeFloor()` (derived from the `U`/`V` positions)
+- A new tile char needs: a `LEGEND` entry, a `case` in `tiles.js` `drawTile()`, and, if it is wall-like, the `WALLISH` set in `tiles.js`.
+
+## Quests (`TASKS` in game.js)
+A template function returns `{ kind: 'chore'|'emergency', title, duration (s), steps, doneMsg?, onStart?, onEnd?, onDone?, tutorial? }`.
+- Returning `null` means "can't spawn now", for example when the needed resident is hidden.
+- `onStart` returning false aborts the spawn.
+
+Each step is either `{ at: target }` or `{ any: [targets] }` (any order). The rest is optional:
+
+| Field | Meaning |
+|---|---|
+| `give` | item added to the hands |
+| `need` | item required, consumed when the step finishes |
+| `follow` | the escorted visitor must be nearby |
+| `fx(task, key)` | side effect |
+| `say` | message shown when the step is done |
+| `hint` | task-list text |
+| `tip` | tutorial-style dialog shown when the step starts |
+
+Targets can be:
+- a spot id;
+- `'npc:Name'` for a resident;
+- `'visitor'` for this quest's visitor;
+- `'phone'`, which is done anywhere with the 📱 button or A. The marker shows above Maike.
+
+Lines written `"Name: text"` are shown with that person's portrait.
+
+Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.
+- Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
+- To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
+
+## Tuning (`CFG`)
+| Setting | Value | Effect |
+|---|---|---|
+| `SEC_PER_HOUR` | 60 | the day takes 9 min |
+| `MAX_ACTIVE` | 2 | quests on screen at once |
+| `RELEASE_GAP` | 6 s | breather before the next queued quest |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.04 / 0.09 | mood lost per second per open quest |
+| `FAIL_HIT` / `DONE_BONUS` | 15 / 8 | mood lost on a fail / gained on a finish |
+| `EM_GAP_EARLY` / `EM_GAP_LATE` | — | emergency spacing at 09:00 / at 18:00, in in-game minutes |
+| `HANDS` | 3 | items Maike can carry |
+
+The first playtest found the game too fast, so err on the side of gentle.
+
+## Deploy
+- GitHub: `Shricky-Tick/maike-saves-the-day` (private).
+- Vercel: import the repo, Framework "Other", no build command, output = repo root. `.vercelignore` limits the deploy to `index.html`, `game.js`, `sprites.js` and `tiles.js`.
+- Then make a QR code for the URL.
+- Commit messages end with the `Co-Authored-By` line the session asks for. Don't push unless asked.
