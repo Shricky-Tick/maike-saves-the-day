@@ -613,7 +613,7 @@ function interact(hit) {
 // Phone jobs (calls, orders, announcements) happen wherever Maike is.
 const phonePending = () => S.tasks.some((t) => t.steps[t.i] && t.steps[t.i].at === 'phone');
 function usePhone() {
-  if (!S.running || S.over) return;
+  if (!S.running || S.over || S.userPaused) return;
   if (phonePending()) interact({ key: 'phone' });
   else toast('No calls to make right now. Enjoy the 3 seconds of peace.', 1500);
 }
@@ -628,6 +628,8 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'z') { input.a = true; e.preventDefault(); }
   if (e.key === 'Shift' || e.key.toLowerCase() === 'x') input.run = true;
   if (e.key.toLowerCase() === 'p') usePhone();
+  if (e.key === 'Escape') togglePause();
+  if (e.key.toLowerCase() === 'm') toggleMute();
 });
 addEventListener('keyup', (e) => {
   const d = keyDirs[e.key] || keyDirs[e.key.toLowerCase()];
@@ -654,6 +656,28 @@ btnB.addEventListener('pointerdown', (e) => { input.run = true; btnB.classList.a
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btnB.addEventListener(ev, () => { input.run = false; btnB.classList.remove('on'); }));
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 const btnPhone = document.getElementById('btnPhone');
+
+// ---- Pause and mute ----
+// userPaused is the player's pause button; S.paused is the automatic pause while the tab is hidden.
+function togglePause(force) {
+  if (!S.running || S.over) return;
+  S.userPaused = typeof force === 'boolean' ? force : !S.userPaused;
+  document.getElementById('pauseScreen').classList.toggle('hidden', !S.userPaused);
+  heldKeys.length = 0; dpadDir = null; input.run = false; input.a = false;
+}
+// Sound isn't in yet: future audio code should check SOUND.muted before playing anything.
+const SOUND = { muted: localStorage.getItem('maike-muted') === '1' };
+const btnMute = document.getElementById('btnMute');
+function toggleMute() {
+  SOUND.muted = !SOUND.muted;
+  localStorage.setItem('maike-muted', SOUND.muted ? '1' : '0');
+  btnMute.textContent = SOUND.muted ? '🔇' : '🔊';
+}
+btnMute.textContent = SOUND.muted ? '🔇' : '🔊';
+document.getElementById('btnPause').addEventListener('pointerdown', (e) => { e.preventDefault(); togglePause(); });
+btnMute.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleMute(); });
+document.getElementById('resumeBtn').addEventListener('click', () => togglePause(false));
+document.getElementById('restartBtn').addEventListener('click', () => { document.getElementById('pauseScreen').classList.add('hidden'); startGame(true); });
 btnPhone.addEventListener('pointerdown', (e) => { e.preventDefault(); usePhone(); });
 
 // ===================== Update =====================
@@ -700,7 +724,7 @@ function updatePlayer(dtMs, now) {
 }
 
 function update(dt, now) {
-  if (!S.running || S.over || S.paused) return;
+  if (!S.running || S.over || S.paused || S.userPaused) return;
   updatePlayer(dt * 1000, now);
   if (S.tutorial) return; // the clock waits until the tour is done
   S.min += dt * 60 / CFG.SEC_PER_HOUR;
@@ -1014,6 +1038,7 @@ function startGame(skipTour) {
   document.getElementById('floorName').textContent = FLOORS[0].name;
   document.getElementById('startScreen').classList.add('hidden');
   document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('pauseScreen').classList.add('hidden');
   resize();
   if (skipTour === true) toast('09:00. Good morning, Maike! Coffee first? No time.', 2500);
   else startTask('tutorial');
@@ -1032,8 +1057,8 @@ function frame(now) {
   last = now;
   update(dt, now);
   if (S.fade > 0) S.fade = Math.max(0, S.fade - dt * 4);
-  updateToast(dt);
-  if (S.running && !S.paused) updateParticles(dt);
+  if (!S.userPaused) updateToast(dt);
+  if (S.running && !S.paused && !S.userPaused) updateParticles(dt);
   render(now);
   renderHud();
   requestAnimationFrame(frame);

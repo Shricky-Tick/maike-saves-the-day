@@ -86,6 +86,10 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
 
+## Pause and sound
+- `S.userPaused` is the player's pause (⏸ button / Esc, pause card). `S.paused` is the automatic pause while the tab is hidden. Both stop `update()`, dialogs and particles.
+- `SOUND.muted` (persisted in `localStorage['maike-muted']`, toggled with 🔊 or M). **Any future sound code must check `SOUND.muted` before playing**, and should start audio only after a user tap (browser autoplay rules).
+
 ## Tuning (`CFG`)
 | Setting | Value | Effect |
 |---|---|---|

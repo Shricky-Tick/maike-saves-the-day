@@ -47,6 +47,10 @@
   #hands { font-size: 11px; font-weight: 700; opacity: .9; }
   #btnPhone { width: 40px; height: 32px; border-radius: 10px; background: var(--card); display: flex; align-items: center;
     justify-content: center; font-size: 18px; box-shadow: 0 3px 0 #2a2338; touch-action: none; opacity: .6; }
+  .iconBtns { display: flex; gap: 6px; align-items: center; }
+  .iconBtn { width: 34px; height: 32px; border-radius: 10px; background: var(--card); display: flex; align-items: center;
+    justify-content: center; font-size: 15px; box-shadow: 0 3px 0 #2a2338; touch-action: none; }
+  .iconBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2a2338; }
   #btnPhone.glow { opacity: 1; background: var(--butter); animation: ring .5s ease-in-out infinite alternate; }
   @keyframes ring { from { transform: rotate(-10deg) scale(1.05); } to { transform: rotate(10deg) scale(1.15); } }
   #tasks { flex: 1; overflow-y: auto; min-height: 60px; padding-bottom: 4px; }
@@ -101,7 +105,7 @@
       <div id="dbody"><div id="dname"></div><div id="dtext"></div></div>
     </div>
   </div>
-  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div id="btnPhone" title="Your phone (P)">📱</div></div>
+  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div class="iconBtns"><div id="btnPause" class="iconBtn" title="Pause (Esc)">⏸</div><div id="btnMute" class="iconBtn" title="Mute (M)">🔊</div><div id="btnPhone" title="Your phone (P)">📱</div></div></div>
   <div id="tasks"></div>
   <div id="controls">
     <div id="dpad"><div class="h"></div><div class="v"></div><div class="c"></div></div>
@@ -117,6 +121,13 @@
   Your first job: give a visitor the tour. Then keep the Office Mood up until 18:00!</p>
   <button id="startBtn">Start the day ♥</button><br>
   <button id="skipBtn" class="ghost">Skip the tour</button>
+</div></div>
+
+<div class="overlay hidden" id="pauseScreen"><div class="box">
+  <h1>Paused ☕</h1>
+  <p>Even heroes take a coffee break. The office will wait for you.</p>
+  <button id="resumeBtn">Back to work ♥</button><br>
+  <button id="restartBtn" class="ghost">Restart the day</button>
 </div></div>
 
 <div class="overlay hidden" id="endScreen"><div class="box">

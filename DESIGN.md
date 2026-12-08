@@ -43,6 +43,8 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - When a target is off-screen, a pulsing arrow at the screen edge points to it.
 - A bubble above Maike means "use your phone".
 
+**Pause & mute**: ⏸ (Esc) opens a coffee-break pause card (resume / restart the day). 🔊/🔇 (M) toggles sound and is remembered on the device. There is no audio yet.
+
 **Controls**: D-pad to walk. Walking into something interacts with it. A = interact. Hold B = run. The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
 
 ## Tone (important)
