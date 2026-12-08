@@ -96,6 +96,11 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 - Every `toast()` also goes into `S.log` (max 80 entries), shown newest first by the 📜 button (`openLog()`, which pauses).
 - A with nothing in front of you: phone job if one is pending, otherwise `skipDialog()`.
 
+## Screen layout (phone)
+- The dialog box sits **below** the map, never on top of it, so it can't hide Maike. Its space is always reserved (`visibility`, not `display`), so the layout doesn't jump.
+- `resize()` caps the map at `min(42% of height, height - 380px)` so everything fits down to 360×640.
+- If you add UI below the map, re-check 375×667 and 360×640 with a long tip message.
+
 ## Pause and sound
 - `S.userPaused` is the player's pause (⏸ button / Esc, pause card). `S.paused` is the automatic pause while the tab is hidden. Both stop `update()`, dialogs and particles.
 - `SOUND.muted` (persisted in `localStorage['maike-muted']`, toggled with 🔊 or M). **Any future sound code must check `SOUND.muted` before playing**, and should start audio only after a user tap (browser autoplay rules).

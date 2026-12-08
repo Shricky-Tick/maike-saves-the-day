@@ -815,7 +815,7 @@ function showDialog(item) {
   dtextEl.textContent = '';
   portraitCtx.clearRect(0, 0, 32, 32);
   portraitCtx.drawImage(portraitFor(item.who), 0, 0);
-  dialogEl.style.display = 'flex';
+  dialogEl.style.visibility = 'visible';
 }
 function updateToast(dt) {
   const cur = S.toastCur;
@@ -829,7 +829,7 @@ function updateToast(dt) {
   }
   const next = S.toastQ.shift();
   if (next) showDialog(next);
-  else { S.toastCur = null; dialogEl.style.display = 'none'; }
+  else { S.toastCur = null; dialogEl.style.visibility = 'hidden'; }
 }
 // Tap the dialog (or press A with nothing in front of you) to finish typing / skip to the next message
 function skipDialog() {
@@ -871,7 +871,8 @@ function resize() {
   const stage = document.getElementById('stage');
   const w = stage.clientWidth;
   // keep the canvas from eating the controls on short screens
-  const maxH = window.innerHeight * 0.48;
+  // leave room for HUD, the dialog strip below the map, buttons row, quest list and controls (~380px)
+  const maxH = Math.min(window.innerHeight * 0.42, window.innerHeight - 380);
   const cssW = Math.min(w, maxH * VW / VH);
   cv.style.width = cssW + 'px';
   cv.style.margin = '0 auto';
