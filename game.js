@@ -10,8 +10,8 @@ const CFG = {
   STEP_MS: 180, RUN_MS: 105, // time to walk / run one tile
   HANDS: 3,                  // items Maike can carry
   MOOD_START: 100,
-  DRAIN_CHORE: 0.04,         // mood lost per second per open chore
-  DRAIN_EMERG: 0.09,         // ... per open emergency
+  DRAIN_CHORE: 0.07,         // mood lost per second per open chore
+  DRAIN_EMERG: 0.15,         // ... per open emergency
   FAIL_HIT: 15, DONE_BONUS: 8,
   MAX_ACTIVE: 2,             // quests on screen at once; the rest wait politely in a queue
   RELEASE_GAP: 6,            // real seconds between queued quests appearing
@@ -22,42 +22,45 @@ const CFG = {
 
 // Big scheduled events: [in-game minutes after 09:00, task key]
 // (The day starts after the tutorial tour, so the clock is at 09:00 when these begin counting.)
-const SCHEDULE = [[10, 'posters'], [90, 'brunch'], [180, 'tour'], [300, 'cinema'], [420, 'tour']];
+const SCHEDULE = [[10, 'posters'], [90, 'brunch'], [250, 'tour'], [360, 'cinema']];
 
 const RESIDENTS = ['Gabriele', 'Peter', 'Michael', 'Amal', 'Bruno', 'Charlotte', 'Ching', 'Dekel', 'Frank', 'Juan-Claude', 'Nina'];
-const VISITORS = ['Lena', 'Tobias', 'Sophie', 'Jonas', 'Mia', 'Kai', 'Greta', 'Emil'];
+const VISITORS = ['Lena', 'Sophie', 'Jonas', 'Mia', 'Kai', 'Greta', 'Emil', 'Hannah', 'Felix', 'Leonie', 'Paul', 'Clara', 'Noah', 'Ida', 'Tobias'];
 const NPC_COLORS = ['#e57373', '#64b5f6', '#81c784', '#ffb74d', '#ba68c8', '#4db6ac', '#f06292', '#a1887f', '#90a4ae', '#dce775', '#7986cb'];
 const TASK_COLORS = ['#ff8fb1', '#7fd3ff', '#ffc46b', '#c9a8ff', '#8fe3b0', '#ffe08a', '#ff9f80', '#b6f07a'];
 
 // ===================== Maps =====================
-// Ground floor, from the office floor-plan sketch: supplies room top-left (door in the north wall),
-// W.C. down the corridor at the bottom-left then left, stairs start right of the printer.
+// Ground floor, from the office floor-plan sketch:
+// small supplies closet top-left (door in the north wall, fuse box inside), W.C. down the corridor at the
+// bottom-left then left, stairs start right of the printer, work tables flush with the north wall,
+// two horizontal desks back to back near the entrance, mustard armchairs on both sides of the couch,
+// meeting room with doors north and east, lamps only beside the couch and the standing desks.
 const GROUND = [
-  '##########                      ',
-  '#.KKKKKK.#                      ',
-  '#........#                      ',
-  '#p.......#                      ',
-  '#######_###AA##1#######2########',
-  '     #p...........RPPPU.......H#',
-  '     #....TT.TT.TT.........5..J#',
-  '     #....TT.TT.TT...........E##',
-  '     #....TT.TT.TT...........W  ',
-  '     #....TT.TT.TT..TTT...rYCW  ',
-  '     3..............TTT...rYCW  ',
-  '     #......6.......TTT...rYCW  ',
-  '     #..MdMMMMMM....TTT......W  ',
-  '     #..MmmXXXmM........7....W  ',
-  '     #..MmmXXXmM.............W  ',
-  '     #..MmmmmmmMsss.sss.sss..#  ',
-  ' ######_######################  ',
-  ' ####G..#                       ',
-  ' #####..#                       ',
-  ' ########                       ',
+  '     #####                        ',
+  '     #KKb#                        ',
+  '     #...#                        ',
+  '     ##_##########AA######2#######',
+  '     #p...TT.TT.TT..RPPPU.......H#',
+  '     #....TT.TT.TT..............J#',
+  '     #....TT.TT.TT.............E##',
+  '     #....TT.TT.TT...........rYW  ',
+  '     #...............TTTT....rCW  ',
+  '     3...............TTTT....rCW  ',
+  '     #.......................rCW  ',
+  '     #..MdMMMMMM.............rYW  ',
+  '     #..MmmXXXmM..............5W  ',
+  '     #..MmmXXXmd...............W  ',
+  '     #..MmmmmmmM..sss.sss.sss6.#  ',
+  ' ######_########################  ',
+  ' ####G..#                         ',
+  ' #####..#                         ',
+  ' ########                         ',
 ];
 // Upstairs: stairs arrive top-right. West corridor = kitchen: fire exit + dining table at the top,
 // long counter (brunch is served here) running north from the tea cupboard and coffee machine.
 // Kitchen bottom-left: fridge, dishwasher with the sink to its right, fire exit on the west wall.
-// Lounge: grey couch + armchair on a carpet with a small black coffee table between them.
+// Lounge: grey couch + black armchair on a carpet with a black coffee table between them; lamps by the couch and the standing desk.
+// One fridge top-left, the other next to the dishwasher.
 // Frank's and Juan-Claude's fixed desks on the east wall.
 const UPSTAIRS = [
   '        ##x#############4##  ',
@@ -68,13 +71,13 @@ const UPSTAIRS = [
   '        #..N#TTTTTTTTTT..T#  ',
   '        #..N#LLLLLLTTTT..T#  ',
   '        #..N#............T#  ',
-  '        #..N#.............#  ',
-  '        #..N#Cqqqq.......T#  ',
-  '        #..Q#Cqnqq.8.....T#  ',
+  '        #..N#7............#  ',
+  '        #..B#Cqqqq.......T#  ',
+  '        #..Q#Cnnqq.......T#  ',
   '#########..O#Cqqgq........#  ',
-  '#FF.........#.qqqq.......T#  ',
+  '#F..........#.qqqq.......T#  ',
   'x...........#............T#  ',
-  '#....ZZS...._....sss......#  ',
+  '#...FZZS...._....sss8.....#  ',
   '###########################  ',
 ];
 const FLOORS = [{ name: 'Ground floor', map: GROUND }, { name: 'Upstairs', map: UPSTAIRS }];
@@ -86,7 +89,7 @@ const LEGEND = {
   'm': { color: '#7f88aa' }, 'r': { color: '#b4505a' },
   'A': { solid: 1, color: '#6b5d4f', spot: 'art' }, 'd': { color: '#7f88aa' },
   '_': { color: '#cfc8bd' }, 'v': { solid: 1, color: '#a8927f' },
-  'L': { solid: 1, color: '#7a5a44', spot: 'bookshelf' }, 'g': { solid: 1, color: '#6fb07a', spot: 'chair' },
+  'L': { solid: 1, color: '#7a5a44', spot: 'bookshelf' }, 'g': { solid: 1, color: '#2e2a30', spot: 'armchair' },
   'M': { solid: 1, color: '#3b4a8c' },
   'W': { solid: 1, color: '#bfe3f2' },
   'U': { color: '#2b2b2b', stairs: 1, code: '▲' },
@@ -102,6 +105,7 @@ const LEGEND = {
   'Y': { solid: 1, color: '#d9b92e', spot: 'chair' },
   'H': { solid: 1, color: '#444', spot: 'coats' },
   'K': { solid: 1, color: '#7f6a93', spot: 'storage', code: 'S' },
+  'b': { solid: 1, color: '#7f6a93', spot: 'fusebox' },
   'G': { solid: 1, color: '#e0e0e0', spot: 'wc', code: 'WC' },
   'F': { solid: 1, color: '#dfe6e9', spot: 'fridge', code: 'F' },
   'O': { solid: 1, color: '#5d4037', spot: 'coffee', code: 'Co' },
@@ -110,11 +114,11 @@ const LEGEND = {
   'Q': { solid: 1, color: '#a0785a', spot: 'cupboard', code: 'Cu' },
   'k': { solid: 1, color: '#c8a27a', spot: 'kitchentable' },
   'N': { solid: 1, color: '#d9c4a5', spot: 'counter' },
+  'B': { solid: 1, color: '#d9c4a5', spot: 'brunchcounter' },
   'q': { color: '#b7c3cf' },
   'n': { solid: 1, color: '#2e2a30', spot: 'coffeetable' },
   'x': { solid: 1, color: '#6b5d4f', spot: 'fireexit' },
   'J': { solid: 1, color: '#9aa0aa', spot: 'mailbox' },
-  '1': { solid: 1, color: '#6b5d4f', spot: 'poster1', poster: 1 },
   '2': { solid: 1, color: '#6b5d4f', spot: 'poster2', poster: 1 },
   '3': { solid: 1, color: '#6b5d4f', spot: 'poster3', poster: 1 },
   '4': { solid: 1, color: '#6b5d4f', spot: 'poster4', poster: 1 },
@@ -137,7 +141,9 @@ const SPOTS = {
   plant: { label: 'Plant', flavor: ['A very large plant. Thriving.'] },
   chair: { label: 'Yellow chair', flavor: ['A mustard armchair. Iconic.'] },
   coats: { label: 'Coat rack', flavor: ['Seventeen coats. Eleven residents.'] },
-  storage: { label: 'Supplies room', flavor: ['Your supplies room. Perfectly labelled. Nobody else understands the system.'] },
+  storage: { label: 'Supplies closet', flavor: ['Your supplies closet. Perfectly labelled. Nobody else understands the system.'] },
+  armchair: { label: 'Black armchair', flavor: ['The black armchair. Best reading spot upstairs.'] },
+  fusebox: { label: 'Fuse box', flavor: ['The fuse box. All switches up. As it should be.'] },
   bookshelf: { label: 'Bookshelf', flavor: ['Design books, a ukulele and one mysterious board game.'] },
   wc: { label: 'W.C.', flavor: ['Occupied.'] },
   fridge: { label: 'Fridge', flavor: ['Mostly oat milk.'] },
@@ -146,16 +152,16 @@ const SPOTS = {
   dishwasher: { label: 'Dishwasher', flavor: ['Clean or dirty? Nobody knows.'] },
   cupboard: { label: 'Tea supplies', flavor: ['The tea supplies, right next to the coffee machine.'] },
   kitchentable: { label: 'Dining table', flavor: ['The kitchen dining table. Lunch-break headquarters.'] },
+  brunchcounter: { label: 'Brunch counter (above the tea)', flavor: ['The brunch spot on the counter, right above the tea station.'] },
   counter: { label: 'Kitchen counter', flavor: ['The long kitchen counter. On brunch day this is where the magic happens.'] },
   coffeetable: { label: 'Coffee table', flavor: ['A small black coffee table. Someone left a design magazine.'] },
   fireexit: { label: 'Fire exit', flavor: ['Fire exit. Kept clear, thanks to you.'] },
   mailbox: { label: 'Parcel shelf', flavor: ['The mailboxes and parcel shelf by the entrance.'] },
-  poster1: { label: 'Poster wall', flavor: ['A community poster.'] },
   poster2: { label: 'Poster wall', flavor: ['A community poster.'] },
   poster3: { label: 'Poster wall', flavor: ['A community poster.'] },
   poster4: { label: 'Poster wall (upstairs)', flavor: ['A community poster.'] },
-  lamp1: { label: 'Lamp', flavor: ['A lamp.'] }, lamp2: { label: 'Lamp', flavor: ['A lamp.'] },
-  lamp3: { label: 'Lamp', flavor: ['A lamp.'] }, lamp4: { label: 'Lamp (upstairs)', flavor: ['A lamp.'] },
+  lamp1: { label: 'Lamp by the couch', flavor: ['A cosy floor lamp.'] }, lamp2: { label: 'Lamp by the standing desks', flavor: ['A floor lamp.'] },
+  lamp3: { label: 'Lamp by the couch (upstairs)', flavor: ['A cosy floor lamp.'] }, lamp4: { label: 'Lamp by the standing desk (upstairs)', flavor: ['A floor lamp.'] },
 };
 
 const RESIDENT_LINES = [
@@ -173,12 +179,14 @@ const SECRET_SANTA_NOTE = 'There is a note tucked in a coat pocket: "Merry Chris
 
 // Seats: [floor, x, y, facing]. At the ground-floor work tables people sit on the LEFT side, facing the window (east).
 const SEATS = [
-  [0, 9, 6, 'right'], [0, 9, 8, 'right'], [0, 12, 7, 'right'], [0, 15, 9, 'right'], [0, 19, 10, 'right'], [0, 19, 12, 'right'],
-  [0, 17, 14, 'down'], [0, 21, 14, 'down'],
+  // the 1-tile aisles between the west tables are dead ends, so people only sit at their top end
+  [0, 9, 4, 'right'], [0, 9, 6, 'right'], [0, 12, 4, 'right'], [0, 15, 4, 'right'],
+  [0, 22, 7, 'down'], [0, 24, 7, 'down'], [0, 24, 10, 'up'],
+  [0, 19, 13, 'down'], [0, 23, 13, 'down'],
   [1, 15, 4, 'down'], [1, 20, 7, 'up'], [1, 18, 2, 'up'],
 ];
-// Residents with a fixed desk (upstairs, east wall)
-const FIXED_SEATS = { Frank: [1, 24, 9, 'right'], 'Juan-Claude': [1, 24, 12, 'right'] };
+// Residents with a fixed desk
+const FIXED_SEATS = { Frank: [1, 24, 9, 'right'], 'Juan-Claude': [1, 24, 12, 'right'], Gabriele: [0, 22, 10, 'up'] };
 
 // ===================== Helpers =====================
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -214,7 +222,7 @@ function newState() {
     min: 0,                                    // in-game minutes since 09:00
     mood: CFG.MOOD_START,
     floor: 0,
-    p: { x: 27, y: 7, fx: 27, fy: 7, t: 1, dir: 'up' },
+    p: { x: 29, y: 5, fx: 29, fy: 5, t: 1, dir: 'right' },
     follower: null,                            // {task, npc, fx, fy}
     npcs, hands: [], tasks: [],
     posterState: { poster1: 'old', poster2: 'old', poster3: 'old', poster4: 'old' },
@@ -230,6 +238,10 @@ function newState() {
 }
 
 // ===================== Tasks =====================
+function nextVisitorName() {
+  if (!S.visitorBag || !S.visitorBag.length) S.visitorBag = shuffle(VISITORS);
+  return S.visitorBag.pop();
+}
 function residentAvailable(name) { const n = S.npcs.find((n) => n.name === name); return n && !n.hidden; }
 function pickResident(exclude = []) {
   return pick(S.npcs.filter((n) => n.kind === 'resident' && !n.hidden && !exclude.includes(n.name)).map((n) => n.name));
@@ -240,7 +252,7 @@ function pickResident(exclude = []) {
 const TASKS = {
   // ---------- the tutorial: a first visitor's tour that teaches the whole layout ----------
   tutorial() {
-    const v = pick(VISITORS);
+    const v = nextVisitorName();
     return {
       kind: 'chore', tutorial: true, title: `First job of the day: show ${v} around!`, duration: Infinity,
       onStart(t) { t.visitor = spawnVisitor(v); return !!t.visitor; },
@@ -252,10 +264,10 @@ const TASKS = {
           tip: `${v} follows you now. Take them to the meeting room. When a bubble is off-screen, an arrow at the edge points the way.` },
         { at: 'printer', follow: true, hint: 'Show them the printer', say: '"This is the printer. It obeys me."',
           tip: 'The list below the map always tells you the next step and where to go.' },
-        { at: 'storage', follow: true, hint: 'Show them the supplies room', say: '"Our supplies room. Bulbs, tea reserve, projector, lost & found."',
-          tip: 'The supplies room is through the door in the top-left corner.' },
+        { at: 'storage', follow: true, hint: 'Show them the supplies closet', say: '"Our supplies closet. Bulbs, fuse box, tea reserve, projector, lost & found."',
+          tip: 'The supplies closet is through the little door in the top-left corner.' },
         { at: 'coffee', follow: true, hint: 'Show them the kitchen upstairs', say: '"The kitchen! Coffee, tea, and on brunch day: this counter."',
-          tip: 'Walk onto the stairs ▲ right of the printer to go upstairs. The kitchen is in the corridor on the left.' },
+          tip: 'Walk onto the stairs ◀ just right of the printer to go upstairs. The kitchen is in the corridor on the left.' },
         { at: 'phone', follow: true, hint: '📱 Send the welcome email', say: 'Welcome email sent: house rules, Wi-Fi password, brunch dates.',
           tip: 'Some jobs happen on your phone. When the 📱 button glows, tap it (or press A).' },
         { at: 'entry', follow: true, hint: 'Walk them back to the entrance', say: `${v} signed up on the spot! Welcome to the community!`,
@@ -267,7 +279,7 @@ const TASKS = {
   },
   // ---------- big scheduled jobs ----------
   posters() {
-    const spots = shuffle(['poster1', 'poster2', 'poster3', 'poster4']).slice(0, 3);
+    const spots = shuffle(['poster2', 'poster3', 'poster4']); // the 3 community poster walls
     return {
       kind: 'chore', title: 'The community posters are out of date!', duration: 305,
       steps: [
@@ -279,7 +291,7 @@ const TASKS = {
     };
   },
   tour() {
-    const v = pick(VISITORS);
+    const v = nextVisitorName();
     return {
       kind: 'chore', title: `${v} is at the door and wants a tour!`, duration: 290,
       onStart(t) { t.visitor = spawnVisitor(v); return !!t.visitor; },
@@ -297,9 +309,9 @@ const TASKS = {
     return {
       kind: 'chore', title: "It's community brunch day! Time to organise.", duration: 270,
       steps: [
-        { at: 'phone', hint: '📱 Order croissants from the bakery', say: 'Bakery order placed: 40 croissants. Bold. Correct.' },
-        { at: 'entry', give: 'croissants', hint: 'Meet the bakery delivery', say: 'The bakery delivery is here!' },
-        { at: 'counter', need: 'croissants', hint: 'Set up brunch on the kitchen counter', say: 'You style the brunch counter. It looks like a magazine.' },
+        { at: 'phone', hint: '📱 Order Brötchen & veggies from Edeka', say: 'Edeka order placed: 60 Brötchen and a mountain of veggies.' },
+        { at: 'entry', give: 'Brötchen & veggies', hint: 'Meet the Edeka delivery', say: 'The Edeka delivery is here!' },
+        { at: 'brunchcounter', need: 'Brötchen & veggies', hint: 'Set up brunch on the counter above the tea', say: 'You style the brunch counter. It looks like a magazine.', fx: () => (S.brunchOut = true) },
       ],
       doneMsg: 'Brunch is open! The whole community shows up.',
     };
@@ -308,7 +320,7 @@ const TASKS = {
     return {
       kind: 'chore', title: 'Cinema night is tonight! Time to set it up.', duration: 270,
       steps: [
-        { at: 'storage', give: 'projector', hint: 'Get the projector from the supplies room', say: 'Projector found.' },
+        { at: 'storage', give: 'projector', hint: 'Get the projector (supplies closet)', say: 'Projector found.' },
         { at: 'couch', need: 'projector', hint: 'Set up the couch corner', say: 'Projector set up. Picture: perfect.' },
         { at: 'phone', hint: '📱 Announce it in the community chat', say: 'Announced: Cinema night, 19:00. Fourteen 🍿 reactions.' },
       ],
@@ -344,10 +356,21 @@ const TASKS = {
       onStart() { S.darkness++; return true; },
       onEnd() { S.darkness--; },
       steps: [
-        { at: 'storage', give: 'light bulbs', hint: 'Supplies room: reset fuses, grab bulbs', say: 'Fuse box reset like a pro. Fresh bulbs in hand.' },
-        { any: ['lamp1', 'lamp2', 'lamp3', 'lamp4'], need: 'light bulbs', hint: 'Put a new bulb in every lamp', say: 'Click. Light!' },
+        { at: 'fusebox', hint: 'Reset the fuses (supplies closet)', say: 'Click, click, CLACK. You reset the fuses like a pro.' },
       ],
       doneMsg: 'Let there be light! Peter promises never again.',
+    };
+  },
+  bulb() {
+    const lamp = pick(['lamp1', 'lamp2', 'lamp3', 'lamp4']);
+    return {
+      kind: 'emergency', title: `A lamp just went "pop": ${SPOTS[lamp].label.toLowerCase()}.`, duration: 110,
+      onStart() { S.brokenLamp = lamp; return true; },
+      onEnd() { S.brokenLamp = null; },
+      steps: [
+        { at: 'storage', give: 'light bulb', hint: 'Grab a bulb (supplies closet)', say: 'One fresh light bulb.' },
+        { at: lamp, need: 'light bulb', hint: 'Change the bulb', say: 'Click. Cosy light restored.' },
+      ],
     };
   },
   wifi() {
@@ -434,7 +457,7 @@ const TASKS = {
     };
   },
 };
-const EMERGENCIES = ['printerEm', 'tea', 'fork', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'speaker', 'parcels'];
+const EMERGENCIES = ['printerEm', 'tea', 'fork', 'bulb', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'speaker', 'parcels'];
 
 // Ask for a quest. If the screen is already busy it waits in the queue (its timer doesn't run yet).
 function spawnTask(key) {
@@ -804,7 +827,8 @@ function render(now) {
   for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) {
     const L = legendAt(S.floor, x, y);
     if (L.poster) drawPoster(ctx, x * T, y * T, L.spot, S.posterState[L.spot]);
-    else if (L.lamp) drawLamp(ctx, x * T, y * T, !S.darkness, now);
+    else if (L.lamp) drawLamp(ctx, x * T, y * T, !S.darkness && S.brokenLamp !== L.spot, now);
+    else if ((L.spot === 'brunchcounter' || (L.spot === 'counter' && y >= 7)) && S.brunchOut) drawBrunchFood(ctx, x * T, y * T, y);
     else if (L.spot === 'router') { const on = !S.tasks.some((t) => t.key === 'wifi'); ctx.fillStyle = on ? (Math.floor(now / 300) % 2 ? '#7dff8f' : '#3fbf55') : (Math.floor(now / 150) % 2 ? '#ff4d5e' : '#7a1f2a'); ctx.fillRect(x * T + 6, y * T + 6, 2, 1); ctx.fillRect(x * T + 9, y * T + 6, 1, 1); }
   }
 
@@ -828,7 +852,7 @@ function render(now) {
   people.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
 
   // the chandelier hangs above everyone on the ground floor
-  if (S.floor === 0) drawChandelier(ctx, 24 * T + 8, 8 * T + 4, now, !S.darkness);
+  if (S.floor === 0) drawChandelier(ctx, 27 * T + 8, 8 * T + 4, now, !S.darkness);
 
   // sparkles and hearts
   for (const pt of S.particles) {
@@ -930,12 +954,22 @@ function drawMarker(x, y, color) {
 // ===================== HUD =====================
 const elClock = document.getElementById('clock'), elMood = document.getElementById('moodFill');
 const elTasks = document.getElementById('tasks'), elHands = document.getElementById('hands');
+const elMoodState = document.getElementById('moodState'), elMoodFace = document.getElementById('moodFace');
+// What the residents feel, shown next to the mood bar (so it never reads as a countdown)
+const MOOD_STATES = [
+  { min: 80, name: 'Thrilled', face: '🤩', color: '#9fe0c0' },
+  { min: 55, name: 'Productive', face: '🙂', color: '#b6f07a' },
+  { min: 30, name: 'Cranky', face: '😤', color: '#ffc46b' },
+  { min: -1, name: 'Depressed', face: '😩', color: '#ff6f8e' },
+];
 let lastTaskHtml = '';
 function fmtTime(min) { const h = CFG.DAY_START + Math.floor(min / 60), m = Math.floor(min % 60); return String(h).padStart(2, '0') + ':' + String(Math.floor(m / 5) * 5).padStart(2, '0'); }
 function renderHud() {
   elClock.textContent = S.tutorial ? 'Tour' : fmtTime(S.min);
   elMood.style.width = Math.max(0, S.mood) + '%';
-  elMood.style.background = S.mood > 60 ? '#9fe0c0' : S.mood > 30 ? '#ffe08a' : '#ff6f8e';
+  const ms = MOOD_STATES.find((m) => S.mood >= m.min);
+  elMood.style.background = ms.color;
+  if (elMoodState.textContent !== ms.name) { elMoodState.textContent = ms.name; elMoodFace.textContent = ms.face; }
   elHands.textContent = 'Carrying: ' + (S.hands.length ? S.hands.map((h) => h.name).join(' + ') : 'nothing');
   const html = S.tasks.map((t) => {
     const step = t.steps[t.i];

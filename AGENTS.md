@@ -37,15 +37,18 @@ Delivery: **December 11, 2026**. The game design lives in `DESIGN.md`. Read it b
 - `LEGEND` maps chars → `{ solid, color, spot, stairs, poster, lamp }`. `spot` is the interaction id used by quests, and `SPOTS[id]` holds its label and flavor text.
   Multi-tile objects share one spot id. `SPOT_TILES[id]` lists their tiles, and markers use the first one.
 - Key chars:
-  - Walls: `#` wall, ` ` void, `x` fire exit, `A` painting, `1-4` poster walls.
+  - Walls: `#` wall, ` ` void, `x` fire exit, `A` painting, `2-4` poster walls (poster 1 was removed).
   - Floors: `.` floor, `_` doorway, `m`/`d` meeting carpet and door, `r` ground rug, `q` upstairs carpet.
   - Stairs: `U` up (ground), `V` down (upstairs), `v` decorative steps.
-  - Ground floor: `T` work table, `P` printer, `R` router, `E` entrance, `J` parcel shelf, `H` coat rack, `C` couch, `Y` mustard armchair, `W` window, `M` glass wall, `X` meeting table, `s` standing desk, `p` plant, `K` supplies shelves, `G` W.C. door, `5-8` lamps.
-  - Upstairs: `L` bookshelf, `g` armchair, `n` coffee table, `N` kitchen counter, `Q` tea supplies, `O` coffee machine, `F` fridge, `S` sink, `Z` dishwasher, `k` dining table.
+  - Ground floor: `T` work table, `P` printer, `R` router, `E` entrance, `J` parcel shelf, `H` coat rack, `C` couch, `Y` mustard armchair, `W` window, `M` glass wall, `X` meeting table, `s` standing desk, `p` plant, `K` supplies shelves, `b` fuse box, `G` W.C. door.
+  - Lamps: `5-8`. They are solid floor lamps, so keep them out of walkways.
+  - Upstairs: `L` bookshelf, `g` black armchair, `n` coffee table, `N` kitchen counter, `B` brunch spot on the counter (just above the tea), `Q` tea supplies, `O` coffee machine, `F` fridge, `S` sink, `Z` dishwasher, `k` white oval dining table.
+- **Seating rule**: never put a seat in the middle of a 1-tile dead-end aisle, because the resident walls in everything behind them. The west tables touch the north wall, so only the top end of each aisle is a seat. Re-run the reachability BFS over many random seatings after changing `SEATS`.
 - Positions hard-coded elsewhere, which you must update if the map changes:
   - `SEATS` and `FIXED_SEATS` (`[floor, x, y, facing]`)
   - the player start in `newState()` (`p:`)
-  - the chandelier position in `render()` (`drawChandelier(ctx, 24 * T + 8, 8 * T + 4, …)`)
+  - the chandelier position in `render()` (`drawChandelier(ctx, 27 * T + 8, 8 * T + 4, …)`)
+  - the back-to-back desk seam in `tiles.js` (`f === 0 && y === 9 && x >= 21 && x <= 24`)
   - the arrival tiles in `changeFloor()` (derived from the `U`/`V` positions)
 - A new tile char needs: a `LEGEND` entry, a `case` in `tiles.js` `drawTile()`, and, if it is wall-like, the `WALLISH` set in `tiles.js`.
 
@@ -74,6 +77,10 @@ Targets can be:
 
 Lines written `"Name: text"` are shown with that person's portrait.
 
+Fixed desks (`FIXED_SEATS`): Frank and Juan-Claude upstairs, Gabriele at the back-to-back desks downstairs. These are their real desks, not hints. Quests that involve fixed-desk residents work well, because the player knows where to find them.
+
+Visitor names come from a shuffled bag (`nextVisitorName()`), so they don't repeat.
+
 Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
@@ -84,12 +91,12 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 | `SEC_PER_HOUR` | 60 | the day takes 9 min |
 | `MAX_ACTIVE` | 2 | quests on screen at once |
 | `RELEASE_GAP` | 6 s | breather before the next queued quest |
-| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.04 / 0.09 | mood lost per second per open quest |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.07 / 0.15 | mood lost per second per open quest |
 | `FAIL_HIT` / `DONE_BONUS` | 15 / 8 | mood lost on a fail / gained on a finish |
 | `EM_GAP_EARLY` / `EM_GAP_LATE` | — | emergency spacing at 09:00 / at 18:00, in in-game minutes |
 | `HANDS` | 3 | items Maike can carry |
 
-The first playtest found the game too fast, so err on the side of gentle.
+Playtest 1 found it too fast and got the queue. Playtest 2 found quest spacing good but the game too easy, so the drain went up. Mood states (Thrilled, Productive, Cranky, Depressed) are in `MOOD_STATES`.
 
 ## Deploy
 - GitHub: `Shricky-Tick/maike-saves-the-day` (private).

@@ -17,14 +17,18 @@
     padding: calc(env(safe-area-inset-top) + 6px) 10px env(safe-area-inset-bottom); }
 
   #hud { display: flex; align-items: center; gap: 10px; padding: 2px 0 8px; }
-  #clock { font-size: 18px; font-weight: 800; min-width: 62px; background: var(--cream); color: var(--ink);
-    border-radius: 10px; padding: 3px 8px; text-align: center; box-shadow: 0 3px 0 #2a2338; }
+  /* Time and mood look deliberately different: a clock pill vs. a mood card with a face */
+  #clockBox { background: var(--cream); color: var(--ink); border-radius: 10px; padding: 2px 9px 3px; text-align: center; box-shadow: 0 3px 0 #2a2338; }
+  #clockBox .cap { font-size: 8px; font-weight: 800; letter-spacing: .08em; opacity: .6; }
+  #clock { font-size: 17px; font-weight: 800; line-height: 1; }
+  #moodBox { flex: 1; display: flex; align-items: center; gap: 7px; background: var(--card); border-radius: 12px; padding: 4px 9px 5px 6px; }
+  #moodFace { font-size: 24px; line-height: 1; }
   #moodWrap { flex: 1; }
-  #moodLabel { font-size: 10px; font-weight: 700; letter-spacing: .06em; opacity: .9; margin-bottom: 2px; }
-  #moodLabel::before { content: "♥ "; color: var(--pink); }
-  #moodBar { height: 12px; background: #2a2338; border-radius: 99px; padding: 2px; }
+  #moodLabel { font-size: 10px; font-weight: 700; letter-spacing: .04em; margin-bottom: 3px; }
+  #moodLabel b { color: var(--butter); letter-spacing: 0; font-size: 11px; }
+  #moodBar { height: 10px; background: #2a2338; border-radius: 99px; padding: 2px; }
   #moodFill { height: 100%; width: 100%; border-radius: 99px; background: var(--mint); transition: width .2s, background .4s; }
-  #floorName { font-size: 10px; font-weight: 700; opacity: .85; text-align: right; min-width: 70px; }
+  #floorName { font-size: 11px; font-weight: 700; opacity: .7; margin-right: 8px; }
 
   #stage { position: relative; width: 100%; }
   canvas#c { display: block; width: 100%; image-rendering: pixelated; background: #2a2433;
@@ -84,9 +88,11 @@
 <body>
 <div id="app">
   <div id="hud">
-    <div id="clock">09:00</div>
-    <div id="moodWrap"><div id="moodLabel">OFFICE MOOD</div><div id="moodBar"><div id="moodFill"></div></div></div>
-    <div id="floorName">Ground floor</div>
+    <div id="clockBox"><div class="cap">🕘 TIME</div><div id="clock">09:00</div></div>
+    <div id="moodBox">
+      <div id="moodFace">🤩</div>
+      <div id="moodWrap"><div id="moodLabel">OFFICE MOOD: <b id="moodState">Thrilled</b></div><div id="moodBar"><div id="moodFill"></div></div></div>
+    </div>
   </div>
   <div id="stage">
     <canvas id="c"></canvas>
@@ -95,7 +101,7 @@
       <div id="dbody"><div id="dname"></div><div id="dtext"></div></div>
     </div>
   </div>
-  <div id="handsRow"><div id="hands"></div><div id="btnPhone" title="Your phone (P)">📱</div></div>
+  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div id="btnPhone" title="Your phone (P)">📱</div></div>
   <div id="tasks"></div>
   <div id="controls">
     <div id="dpad"><div class="h"></div><div class="v"></div><div class="c"></div></div>

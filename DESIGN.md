@@ -13,21 +13,21 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 ## The office (two maps, from the floor-plan sketches)
 **Ground floor**
 - Entrance in the top-right nook, with the coat rack and the parcel shelf (mailboxes) next to it.
-- Big window along the east wall. The green couch stands against it, with the mustard armchairs on the persian rug.
-- Printer table at the top. The router sits on a small table to its left. The **stairs start just right of the printer**.
-- Three work tables in the west wing. Residents sit **on the left side only, facing the window**.
-- Two joined work tables in the middle (the sketch calls them "Desk"; they are ordinary work tables). The chandelier hangs nearby.
-- Glass meeting room in the south-west. Standing desks along the south wall.
-- **Supplies room** through the door in the top-left of the north wall.
+- Big window along the east wall. The green couch stands against it, with a mustard armchair **on each side** of it, all on the persian rug. A floor lamp stands next to the couch.
+- Printer table at the top. The router sits on a small table to its left. The **stairs start just right of the printer** and climb left over it (◀).
+- Three work tables in the west wing, **flush with the north wall**. Residents sit **on the left side only, facing the window**.
+- Near the entrance: **two horizontal desks back to back**. Gabriele's fixed desk is here. The chandelier hangs nearby.
+- Glass meeting room in the south-west, with doors on the **north and east** sides. Standing desks along the south wall, leaving room to reach the east door. A floor lamp stands next to the standing desks.
+- **Supplies closet** (small) through the door in the top-left of the north wall: shelves and the **fuse box**.
 - **W.C.**: down the corridor in the bottom-left corner, then left.
 
 **Upstairs**
 - Stairs arrive top-right. A long table row along the north wall, a second row with the bookshelf.
-- Lounge: **grey couch** and an armchair on a carpet, with a **small black coffee table** between them.
+- Lounge: **grey couch** and a **black armchair** on a carpet, with a black coffee table (2 tiles) between them. Floor lamps stand by the couch and by the standing desk.
 - **Frank** and **Juan-Claude** have fixed desks on the east wall. Everyone else gets a random seat each game.
-- West corridor = kitchen. At the top: fire exit and dining table. A **long counter** runs north along the wall: brunch is served here.
-  At its south end are the **tea supplies**, then the **coffee machine**.
-- Kitchen bottom-left: fridge, dishwasher with the sink to its right, and a fire exit on the west wall. The door to the main room is at the bottom.
+- West corridor = kitchen. At the top: fire exit and a **white oval dining table**. A **long counter** runs north along the wall.
+  **Brunch goes on the counter just above the tea station**, which sits above the coffee machine.
+- Kitchen bottom-left: one fridge in the corner, the other fridge next to the dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
 
 ## Core loop
 1. **Tutorial = the first quest.** A visitor arrives. Maike gives the tour: meeting room → printer → supplies room → kitchen upstairs → phone (welcome email) → back to the entrance. Tips explain controls, markers, edge arrows, the stairs and the phone. **The clock is frozen during the tour.** There is a "Skip the tour" button for replays.
@@ -62,13 +62,14 @@ Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
 | Quest | Steps |
 |---|---|
 | Tutorial tour | see Core loop |
-| Posters | take down 3 old community posters (any order) → print new ones → hang them on the same walls |
+| Posters | take down the 3 old community posters (W.C. corridor wall, north wall by the stairs, upstairs; any order) → print new ones → hang them on the same walls |
 | Tour (later visitors) | welcome at the entrance → meeting room pitch → kitchen → see them out |
-| Brunch | 📱 order from the bakery → meet the delivery at the entrance → set up on the kitchen counter |
+| Brunch | 📱 order Brötchen & veggies from Edeka → meet the delivery at the entrance → set up on the counter above the tea (the food stays there for the rest of the day) |
 | Cinema night | projector from supplies → set up at the couch → 📱 announce in the community chat |
 | Printer emergency | rescue the printer → teach the resident the trick |
 | Black tea (Michael) | secret tea reserve in supplies → restock the tea supplies by the coffee machine |
-| Fork in the socket (Peter) | lights go out (dark screen) → supplies: reset the fuses and grab bulbs → new bulb in every lamp (4, one upstairs) |
+| Fork in the socket (Peter) | lights go out (dark screen) → reset the fuse box in the supplies closet |
+| Lamp went pop | a bulb from the supplies closet → fix that one lamp (it is drawn dark) |
 | Wi-Fi down | rescue the router |
 | W.C. flooding | 📱 call the plumber → close off the W.C. → let the plumber in at the entrance |
 | Laptop at 2% (Juan-Claude) | lost & found in supplies → bring him the charger |
@@ -85,6 +86,15 @@ Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
   Old posters looked like newspapers → now faded community posters.
   The invented brunch table was removed (brunch is on the kitchen counter).
   The fork quest was unclear → clearer hints, 3 hand slots.
+
+- **Dec 8, second playtest**: quest spacing good, but too easy → faster mood drain. The mood bar looked like a day countdown → mood card with a face and a state (Thrilled / Productive / Cranky / Depressed), separate from the clock pill.
+  Layout fixes:
+  - west tables flush with the wall; back-to-back desks;
+  - armchairs beside the couch; lamps only next to couches and standing desks (no more bumping into them);
+  - meeting room east door; small supplies closet;
+  - black armchair upstairs; bigger coffee table; fridge next to the dishwasher; white oval dining table; brunch spot above the tea.
+
+  Quests: Edeka brunch; fuses and bulb split into two quests; fewer tours, with varied visitor names.
 
 ## Roadmap
 1. ✅ Prototype, task engine, phone controls.

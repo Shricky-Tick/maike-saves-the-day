@@ -162,18 +162,19 @@ function drawTile(c, f, x, y) {
     case 'V': case 'v': { // stairs arriving from the east upstairs
       for (let i = 0; i < 4; i++) { R(c, ox + i * 4, oy, 4, 16, i % 2 ? '#8f7c6c' : '#a8927f'); R(c, ox + i * 4 + 3, oy, 1, 16, '#6e5d50'); }
       R(c, ox, oy, 16, 2, C.dark); R(c, ox, oy + 14, 16, 2, C.dark);
-      if (ch === 'V') { c.fillStyle = C.white; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('▼', ox + 8, oy + 8); }
+      if (ch === 'V') { c.fillStyle = C.white; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('▶', ox + 8, oy + 8); }
       break;
     }
-    case 'U': { // stairs
-      for (let i = 0; i < 4; i++) { R(c, ox, oy + i * 4, 16, 4, i % 2 ? '#8f7c6c' : '#a8927f'); R(c, ox, oy + i * 4 + 3, 16, 1, '#6e5d50'); }
-      R(c, ox, oy, 2, 16, C.dark); R(c, ox + 14, oy, 2, 16, C.dark);
+    case 'U': { // stairs: they start right of the printer and climb to the left over it
+      for (let i = 0; i < 4; i++) { R(c, ox + i * 4, oy, 4, 16, i % 2 ? '#8f7c6c' : '#a8927f'); R(c, ox + i * 4, oy, 1, 16, '#6e5d50'); }
+      R(c, ox, oy, 16, 2, C.dark); R(c, ox, oy + 14, 16, 2, C.dark);
       c.fillStyle = C.white; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText('▲', ox + 8, oy + 8);
+      c.fillText('◀', ox + 8, oy + 8);
       break;
     }
     case 'T': { // work tables with laptops and mugs
       block(c, ox, oy, nb(['T']), C.tableWood, C.tableWoodDk, C.tableWoodHi);
+      if (f === 0 && y === 9 && x >= 21 && x <= 24) { R(c, ox, oy, 16, 1, C.outline); R(c, ox, oy + 1, 16, 1, C.tableWoodHi); } // two desks back to back
       const h = hash(x, y, 5) % 5;
       if (h === 0 || h === 3) { R(c, ox + 4, oy + 4, 8, 6, C.outline); R(c, ox + 5, oy + 5, 6, 3, C.screen); R(c, ox + 4, oy + 9, 8, 2, C.laptop); }
       else if (h === 1) { R(c, ox + 6, oy + 6, 4, 4, C.outline); R(c, ox + 7, oy + 7, 2, 2, C.coffee); R(c, ox + 10, oy + 7, 1, 2, C.outline); }
@@ -228,6 +229,12 @@ function drawTile(c, f, x, y) {
       R(c, ox + 3, oy + 3, 4, 8, '#8e7cc3'); R(c, ox + 9, oy + 4, 4, 7, '#4f8f5c'); R(c, ox + 5, oy + 2, 6, 3, '#d65a72');
       break;
     }
+    case 'b': { // fuse box (grey electrical cabinet with a lightning sign)
+      R(c, ox + 2, oy + 1, 12, 14, C.outline); R(c, ox + 3, oy + 2, 10, 12, '#c9ccd2'); R(c, ox + 3, oy + 2, 10, 1, '#e4e6ea');
+      R(c, ox + 7, oy + 4, 3, 1, '#f2c14e'); R(c, ox + 6, oy + 5, 3, 1, '#f2c14e'); R(c, ox + 7, oy + 6, 3, 1, '#f2c14e'); R(c, ox + 6, oy + 7, 2, 1, '#f2c14e');
+      for (let i = 0; i < 4; i++) R(c, ox + 4 + i * 2, oy + 10, 1, 2, C.outline);
+      break;
+    }
     case 'K': { // storage cabinet
       R(c, ox + 1, oy + 1, 14, 14, C.outline); R(c, ox + 2, oy + 2, 12, 12, C.purple);
       R(c, ox + 8, oy + 2, 1, 12, C.purpleDk); R(c, ox + 6, oy + 7, 1, 2, C.white); R(c, ox + 10, oy + 7, 1, 2, C.white);
@@ -259,7 +266,7 @@ function drawTile(c, f, x, y) {
       break;
     }
     case 'Q': { // tea supplies on the counter next to the coffee machine
-      block(c, ox, oy, nb(['N', 'Q', 'O']), '#e9dcc6', '#cbb89a', '#f6eedf');
+      block(c, ox, oy, nb(['N', 'B', 'Q', 'O']), '#e9dcc6', '#cbb89a', '#f6eedf');
       R(c, ox + 3, oy + 3, 4, 6, C.outline); R(c, ox + 4, oy + 4, 2, 4, '#c0392b');
       R(c, ox + 8, oy + 4, 5, 5, C.outline); R(c, ox + 9, oy + 5, 3, 3, '#4f8f5c');
       break;
@@ -271,22 +278,26 @@ function drawTile(c, f, x, y) {
       for (let i = 0; i < 6; i++) { const h = hash(x, i, 7); R(c, ox + 1 + i * 2 + (i > 2 ? 1 : 0), oy + 3 + (h % 3), 2, 7 - (h % 3), cols[(h >> 3) % 6]); }
       break;
     }
-    case 'g': { // upstairs armchair (soft grey-blue), facing the couch
+    case 'g': { // upstairs armchair (black), facing the couch
       R(c, ox + 2, oy + 13, 12, 3, C.shadow);
-      R(c, ox + 2, oy + 2, 12, 12, C.outline);
-      R(c, ox + 3, oy + 3, 10, 10, '#8fa3bf');
-      R(c, ox + 10, oy + 3, 3, 10, '#7085a3'); R(c, ox + 3, oy + 3, 10, 2, '#7085a3'); R(c, ox + 3, oy + 11, 10, 2, '#7085a3');
-      R(c, ox + 4, oy + 6, 5, 1, '#b3c3d8');
+      R(c, ox + 2, oy + 2, 12, 12, '#141116');
+      R(c, ox + 3, oy + 3, 10, 10, '#3a343e');
+      R(c, ox + 10, oy + 3, 3, 10, '#26222a'); R(c, ox + 3, oy + 3, 10, 2, '#26222a'); R(c, ox + 3, oy + 11, 10, 2, '#26222a');
+      R(c, ox + 4, oy + 6, 5, 1, '#5a5360');
       break;
     }
-    case 'n': { // small black coffee table
-      R(c, ox + 3, oy + 12, 10, 2, C.shadow);
-      R(c, ox + 3, oy + 4, 10, 8, '#1f1b22'); R(c, ox + 4, oy + 5, 8, 6, '#3a343e'); R(c, ox + 4, oy + 5, 8, 1, '#5a5360');
-      R(c, ox + 6, oy + 7, 3, 2, '#ff9fb8'); // a magazine
+    case 'n': { // black coffee table (2 tiles)
+      const n = nb(['n']);
+      const l = n.w ? 0 : 2, r = n.e ? 16 : 14;
+      R(c, ox + l, oy + 12, r - l, 2, C.shadow);
+      R(c, ox + l, oy + 3, r - l, 9, '#141116'); R(c, ox + l + (n.w ? 0 : 1), oy + 4, r - l - (n.w ? 0 : 1) - (n.e ? 0 : 1), 7, '#3a343e');
+      R(c, ox + l + (n.w ? 0 : 1), oy + 4, r - l - (n.w ? 0 : 1) - (n.e ? 0 : 1), 1, '#5a5360');
+      if (!n.e) { R(c, ox + 6, oy + 6, 4, 3, '#ff9fb8'); R(c, ox + 7, oy + 7, 2, 1, C.white); } // a magazine
+      else { R(c, ox + 7, oy + 6, 3, 3, C.white); R(c, ox + 8, oy + 7, 1, 1, C.coffee); } // a mug
       break;
     }
-    case 'N': { // long kitchen counter running north
-      const n = nb(['N', 'Q', 'O']);
+    case 'N': case 'B': { // long kitchen counter running north ('B' = the brunch spot above the tea)
+      const n = nb(['N', 'B', 'Q', 'O']);
       block(c, ox, oy, n, '#e9dcc6', '#cbb89a', '#f6eedf');
       const h = hash(x, y, 4) % 4;
       if (h === 0) { R(c, ox + 5, oy + 4, 6, 6, C.outline); R(c, ox + 6, oy + 5, 4, 4, '#9fd8ef'); } // jar
@@ -298,7 +309,19 @@ function drawTile(c, f, x, y) {
       for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { R(c, ox + 3 + j * 6, oy + 3 + i * 4, 4, 3, '#9aa0aa'); R(c, ox + 4 + j * 6, oy + 4 + i * 4, 2, 1, C.outline); }
       break;
     }
-    case 'k': block(c, ox, oy, nb(['k']), C.bigWood, C.bigWoodDk, C.bigWoodHi); break;
+    case 'k': { // white elliptical dining table (one ellipse across the 2x2 block, clipped per tile)
+      const n = nb(['k']);
+      const tx = (n.w ? x - 1 : x) * 16, ty = (n.n ? y - 1 : y) * 16;
+      c.save(); c.beginPath(); c.rect(ox, oy, 16, 16); c.clip();
+      c.fillStyle = C.shadow; c.beginPath(); c.ellipse(tx + 16, ty + 18, 14, 11, 0, 0, 7); c.fill();
+      c.fillStyle = C.outline; c.beginPath(); c.ellipse(tx + 16, ty + 16, 14, 12, 0, 0, 7); c.fill();
+      c.fillStyle = '#fbfaf6'; c.beginPath(); c.ellipse(tx + 16, ty + 16, 13, 11, 0, 0, 7); c.fill();
+      c.fillStyle = '#e8e4dc'; c.beginPath(); c.ellipse(tx + 16, ty + 19, 11, 6, 0, 0, Math.PI); c.fill();
+      c.fillStyle = '#9fd8ef'; c.fillRect(tx + 13, ty + 12, 3, 3); // a little vase
+      c.fillStyle = '#ff9fb8'; c.fillRect(tx + 14, ty + 10, 2, 2);
+      c.restore();
+      break;
+    }
     default: break; // plain floor, lamps (drawn live)
   }
 }
@@ -327,9 +350,26 @@ function drawPoster(c, ox, oy, spot, state) {
   else { R(c, ox + 4, oy + 3, 8, 9, POSTER_COLORS[spot]); R(c, ox + 5, oy + 4, 6, 3, C.white); R(c, ox + 7, oy + 8, 2, 2, '#ff5c8a'); R(c, ox + 5, oy + 10, 6, 1, C.outline); }
 }
 function drawLamp(c, ox, oy, lit, now) {
-  if (lit) { c.fillStyle = 'rgba(255,236,160,.35)'; c.beginPath(); c.arc(ox + 8, oy + 8, 9 + Math.sin(now / 400) * 0.6, 0, 7); c.fill(); }
-  R(c, ox + 3, oy + 3, 10, 10, C.outline); R(c, ox + 4, oy + 4, 8, 8, lit ? '#fff2a8' : '#6a6270'); R(c, ox + 5, oy + 5, 3, 2, lit ? C.white : '#857c8a');
-  R(c, ox + 2, oy + 7, 1, 2, C.outline); R(c, ox + 13, oy + 7, 1, 2, C.outline);
+  if (lit) { c.fillStyle = 'rgba(255,236,160,.28)'; c.beginPath(); c.arc(ox + 8, oy + 6, 10 + Math.sin(now / 400) * 0.6, 0, 7); c.fill(); }
+  c.fillStyle = 'rgba(70,45,60,.25)'; c.beginPath(); c.ellipse(ox + 8, oy + 14, 5, 2, 0, 0, 7); c.fill();
+  R(c, ox + 5, oy + 13, 6, 2, C.outline); R(c, ox + 6, oy + 13, 4, 1, '#6a6270');        // base
+  R(c, ox + 7, oy + 6, 2, 8, C.outline);                                                 // pole
+  R(c, ox + 4, oy + 1, 8, 1, C.outline); R(c, ox + 3, oy + 2, 10, 4, C.outline); R(c, ox + 2, oy + 6, 12, 1, C.outline); // shade outline
+  const shade = lit ? '#fff2b8' : '#8a8290', shadeDk = lit ? '#f3d98a' : '#6f6876';
+  R(c, ox + 5, oy + 2, 6, 1, shade); R(c, ox + 4, oy + 3, 8, 2, shade); R(c, ox + 3, oy + 5, 10, 1, shadeDk);
+  if (lit) R(c, ox + 6, oy + 3, 2, 1, C.white);
+}
+// Brunch spread on the kitchen counter (after the brunch quest)
+function drawBrunchFood(c, ox, oy, y) {
+  const k = y % 3;
+  if (k === 0) { // Brötchen basket
+    R(c, ox + 3, oy + 4, 10, 7, '#8a5a3a'); R(c, ox + 4, oy + 4, 3, 3, '#e0a35e'); R(c, ox + 8, oy + 4, 3, 3, '#d69450'); R(c, ox + 6, oy + 6, 3, 3, '#e8b06a');
+    R(c, ox + 5, oy + 5, 1, 1, '#f6d7a0'); R(c, ox + 9, oy + 5, 1, 1, '#f6d7a0');
+  } else if (k === 1) { // veggie plate
+    R(c, ox + 3, oy + 4, 10, 8, C.white); R(c, ox + 4, oy + 5, 3, 2, '#e8553f'); R(c, ox + 8, oy + 5, 3, 3, '#6dbb72'); R(c, ox + 5, oy + 8, 4, 2, '#f2a23a'); R(c, ox + 10, oy + 9, 2, 2, '#e8553f');
+  } else { // cheese + jam
+    R(c, ox + 3, oy + 5, 6, 5, '#f7d66b'); R(c, ox + 4, oy + 6, 1, 1, '#e0b84a'); R(c, ox + 10, oy + 4, 3, 5, C.outline); R(c, ox + 11, oy + 5, 1, 3, '#c0392b');
+  }
 }
 // The famous chandelier, hanging over the ground floor (drawn above characters)
 function drawChandelier(c, cx, cy, now, lit) {
