@@ -102,6 +102,7 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 ## Interaction and messages
 - `interact(hit, explicit)`. `explicit` is true only for an A press. Bumping into **furniture** only does quest steps (and the secret note), with no flavor text. Bumping into **residents** starts a chat, but at most once per person every 6 s (`S.lastChat`), because talking to residents matters and spam was a complaint.
+- Small talk comes from `chatLine(name)`: 20% a line from `SPECIAL_LINES[name]`, 20% a moment-dependent line from `contextLines()` (morning, evening, lights out, brunch out, new posters, cinema), otherwise the next line from a shuffled bag of `RESIDENT_LINES`. Keep new lines warm, never teasing a real person's habits (the old Frank speakerphone quest was removed for that reason).
 - Every `toast()` also goes into `S.log` (max 80 entries), shown newest first by the 📜 button (`openLog()`, which pauses).
 - A with nothing in front of you: phone job if one is pending, otherwise `skipDialog()`.
 
@@ -129,21 +130,24 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 ## Tuning (`CFG`)
 | Setting | Value | Effect |
 |---|---|---|
-| `SEC_PER_HOUR` | 60 | the day takes 9 min |
+| `SEC_PER_HOUR` | 40 | the day takes 6 min |
 | `MAX_ACTIVE` / `MAX_ACTIVE_PM` | 2 / 3 | quests on screen at once (morning / from 12:00) |
 | `RELEASE_GAP` | 3 s | breather before the next queued quest |
-| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.06 / 0.11 | mood lost per second per open quest |
-| `CALM_REGEN` | 0.02 | mood regained per second while no quest is open |
-| `FAIL_HIT` / `DONE_BONUS` | 12 / 7 | mood lost on a fail / gained on a finish |
-| `EM_GAP_EARLY` / `EM_GAP_LATE` | [32, 50] / [18, 28] | in-game minutes between emergencies at 09:00 / at 18:00 |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.12 / 0.20 | mood lost per second per open quest |
+| `CALM_REGEN` | 0.15 | mood regained per second while no quest is open |
+| `IDLE_GRACE` / `IDLE_RAMP` / `IDLE_MAX` | 25 / 20 / 3 | idle penalty: after 25 s without finishing a quest step (`S.sinceStep`), the drain grows by ×1 every 20 s, up to ×3. Standing idle loses the day in about 2 min |
+| `FAIL_HIT` / `DONE_BONUS` | 18 / 11 | mood lost on a fail / gained on a finish |
+| `EM_GAP_EARLY` / `EM_GAP_LATE` | [42, 62] / [24, 36] | in-game minutes between emergencies at 09:00 / at 18:00 |
 | `HANDS` | 3 | items Maike can carry |
 
 Emergency timers were cut to 85% in playtest 4.
 
-**Balance check (bot simulation)**: a scripted player handles one quest at a time, with realistic hands-on seconds per quest (walking included), at 0.75×, 1× and 1.35× speed, 8 days each. Current results:
-- quick: 8/8 wins, mood around 70–95;
-- average: 6/8 wins, mood drifting down to about 45;
-- slow: about 1/8 wins.
+**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, with realistic hands-on seconds per quest (walking included), at 0.75×, 1× and 1.35× speed, 10 days each, plus an idle player. Current results (playtest 5 tuning):
+- quick: 10/10 wins, mood around 75–95 (it moves, but stays comfortable);
+- average: 10/10 wins, mood dipping to 20–60 (real tension);
+- slow: loses;
+- idle: loses after about 2 min.
+The real player turned out faster than the "average" bot, so keep the average bot under pressure.
 
 Re-run it after any tuning change (the snippet pattern is in the regression check above).
 

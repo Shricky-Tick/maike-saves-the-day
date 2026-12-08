@@ -5,20 +5,22 @@
 
 // ===================== Tuning =====================
 const CFG = {
-  SEC_PER_HOUR: 60,          // real seconds per in-game hour (9h day => 9 min, plus the tutorial)
+  SEC_PER_HOUR: 40,          // real seconds per in-game hour (9h day => 6 min, plus the tutorial)
   DAY_START: 9, DAY_END: 18,
   STEP_MS: 180, RUN_MS: 105, // time to walk / run one tile
   HANDS: 3,                  // items Maike can carry
   MOOD_START: 100,
-  DRAIN_CHORE: 0.06,         // mood lost per second per open chore
-  DRAIN_EMERG: 0.11,         // ... per open emergency
-  FAIL_HIT: 12, DONE_BONUS: 7,
-  CALM_REGEN: 0.02,          // mood regained per second while no quest is open (a little breather, not a refill)
+  DRAIN_CHORE: 0.12,         // mood lost per second per open chore
+  DRAIN_EMERG: 0.20,         // ... per open emergency
+  FAIL_HIT: 18, DONE_BONUS: 11,
+  CALM_REGEN: 0.15,          // mood regained per second while no quest is open
+  IDLE_GRACE: 25,            // seconds without finishing a quest step before the drain speeds up (standing idle loses the day)
+  IDLE_RAMP: 20, IDLE_MAX: 3, // ... the drain grows by x1 every IDLE_RAMP seconds after that, up to IDLE_MAX times
   MAX_ACTIVE: 2,             // quests on screen at once in the morning; the rest wait politely in a queue
   MAX_ACTIVE_PM: 3,          // ... from 12:00 the office gets busier
   RELEASE_GAP: 3,            // real seconds between queued quests appearing
-  EM_GAP_EARLY: [32, 50],    // in-game minutes between emergencies at 09:00
-  EM_GAP_LATE: [18, 28],     // ... at 18:00
+  EM_GAP_EARLY: [42, 62],    // in-game minutes between emergencies at 09:00
+  EM_GAP_LATE: [24, 36],     // ... at 18:00
   VIEW_W: 11, VIEW_H: 10, TILE: 16,
 };
 
@@ -171,12 +173,56 @@ const SPOTS = {
   lamp3: { label: 'Lamp by the couch (upstairs)', flavor: ['A cosy floor lamp.'] }, lamp4: { label: 'Lamp by the standing desk (upstairs)', flavor: ['A floor lamp.'] },
 };
 
+// Small talk when you bump into a resident. Lines come from a shuffled bag, so they rarely repeat.
 const RESIDENT_LINES = [
-  'Morning, Maike!', 'Is there brunch this month?', 'Have you seen my charger?',
-  "I'm on a call. (They are not on a call.)", 'Love the new posters!', 'Is the Wi-Fi slow or is it me?',
-  'Can I book the meeting room for... always?', 'You look busy. Want a coffee? No? OK.',
+  'How was your weekend?', 'Did you watch that new movie with Zendaya?', 'Did you watch that new movie with Robert Pattinson?',
+  'Want to see pictures of my cat? I have about four hundred.',
+  "I saw you cycling past the other day! I had a doughnut in my mouth, so I just waved. Did you see me waving?",
+  'Is there brunch this month?', 'Have you seen my charger?', "I'm on a call. (They are not on a call.)",
+  'Is the Wi-Fi slow or is it me?', 'Can I book the meeting room for... always?', 'You look busy. Want a coffee? No? OK.',
+  'Do you know a good Späti around here?', 'I finally fixed my bug! Well... it fixed itself.', 'Is it Friday yet?',
+  'Is it cold outside, or is it just Berlin?', 'Have you tried the bakery on the corner? Life-changing Franzbrötchen.',
+  'My plant is thriving. I think it likes it here too.', 'I came for the Wi-Fi. I stayed for the community.',
+  'I had three meetings today that could have been emails.', 'Any tips for a good Weihnachtsmarkt this year?',
+  'I brought cookies. They are in the kitchen. Shh, tell everyone.', 'This office has the best chandelier in Berlin.',
+  "I'm learning German. Ich bin... sehr busy!", 'Is it too early for Glühwein?', 'Remember to take a break too, Maike!',
+  'You always know where everything is. How do you do it?', 'My laptop is making a new noise. Is that normal?',
+  'I think I left an umbrella here in 2024. Is it still in the lost & found?', 'I just had the best focus session of my life.',
+  'Any podcast recommendations? I have run out.', 'I tried a new lunch place. Ask me about it. Please.',
+  'Did you know the chandelier has 48 bulbs? I counted. I was procrastinating.',
+  "The U-Bahn was on time today. I'm still in shock.", 'Do you think it will snow this year?',
+  'I love it here. Have I told you that? I love it here.',
 ];
-const SPECIAL_LINES = {};
+// Lines that only make sense at certain moments of the day
+function contextLines() {
+  const out = [];
+  if (S.min < 60) out.push('Morning, Maike!', 'Coffee first, then small talk.');
+  if (S.min > 420) out.push('Almost home time. What a day!');
+  if (S.darkness > 0) out.push("It's so dark! I can only see my screen.");
+  if (S.brunchOut) out.push('The Brötchen upstairs are amazing!', 'Thank you for brunch, Maike!');
+  if (S.posterState && Object.values(S.posterState).includes('new')) out.push('Love the new posters!');
+  const cinema = S.schedule && S.schedule.find((e) => e.k === 'cinema');
+  out.push(cinema && cinema.done ? "Cinema night tonight! I'm bringing popcorn." : 'When is the next cinema night?');
+  return out;
+}
+// A few extra lines for particular residents (warm, never teasing)
+const SPECIAL_LINES = {
+  Bruno: ['The tedee app and I are working on our relationship.'],
+  Michael: ['Black tea is my love language.'],
+  Nina: ['Coffee first. Then words.'],
+  Peter: ['I have retired from sticking forks in things. Promise.'],
+  'Juan-Claude': ['Big call later. Wish me luck!'],
+  Frank: ['Have I told you about my weekend? It was a good one.'],
+};
+let lineBag = [];
+function chatLine(name) {
+  const special = SPECIAL_LINES[name] || [];
+  const r = Math.random();
+  if (special.length && r < 0.2) return pick(special);
+  if (r < 0.4) return pick(contextLines());
+  if (!lineBag.length) lineBag = shuffle(RESIDENT_LINES.slice());
+  return lineBag.pop();
+}
 // Per-person look tweaks so real people are recognisable
 const NPC_STYLES = {
   Plumber: { look: ['#5a3b2a', '#43291c', '#e8bf98', '#cf9e78'], cap: ['#d0433a', '#a3302a'] },
@@ -470,11 +516,17 @@ const TASKS = {
       ],
     };
   },
-  speaker() {
+  birthday() {
     if (!residentAvailable('Frank')) return null;
     return {
-      kind: 'emergency', title: 'Frank is taking a call on speakerphone in the quiet zone.', duration: 75,
-      steps: [{ at: 'npc:Frank', hint: 'Restore the peace', say: 'One look from you and Frank tiptoes to the phone booth. Peace returns.' }],
+      kind: 'emergency', title: "Psst! It's Frank's birthday and nobody has organised anything!", duration: 130,
+      steps: [
+        { at: 'phone', hint: '📱 Order a cake from the bakery', say: 'Bakery: one chocolate cake, "Happy Birthday Frank" in icing. On its way!' },
+        { at: 'entry', give: 'birthday cake', hint: 'Pick up the cake at the entrance', say: 'The cake has arrived. It smells incredible.' },
+        { at: 'kitchentable', need: 'birthday cake', hint: 'Set up the surprise at the kitchen table', say: 'Cake, candles, and a card everyone has signed. Ready!' },
+        { at: 'npc:Frank', hint: 'Bring Frank to the kitchen', say: 'SURPRISE! The whole office sings for Frank (mostly in tune).' },
+      ],
+      doneMsg: 'Frank is beaming. Best birthday at the office ever!',
     };
   },
   parcels() {
@@ -489,7 +541,7 @@ const TASKS = {
 };
 // Some emergencies wait until the player has warmed up (the power outage is overwhelming as a first crisis).
 const EMERGENCY_GATES = { fork: () => S.postersDone };
-const EMERGENCIES = ['printerEm', 'tea', 'fork', 'bulb', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'speaker', 'parcels'];
+const EMERGENCIES = ['printerEm', 'tea', 'fork', 'bulb', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'birthday', 'parcels'];
 
 const maxActive = () => (S.min >= 180 ? CFG.MAX_ACTIVE_PM : CFG.MAX_ACTIVE); // 180 = 12:00
 
@@ -516,6 +568,7 @@ function startTask(key) {
 }
 
 function finishStep(task, step) {
+  S.sinceStep = 0; // Maike is getting things done
   toast(step.say, 2000);
   sparkle();
   if (task.i < task.steps.length - 1) SFX.stepDone(); // the last step gets the quest fanfare instead
@@ -733,7 +786,7 @@ function interact(hit, explicit) {
     const n = hit.npc;
     if (n.name === 'Plumber') toast(n.walking ? 'Plumber: Tschüss! Call me anytime.' : 'Plumber: Busy busy! *clank*');
     else if (n.kind === 'visitor') toast(`${n.name}: Just looking around!`);
-    else toast(`${n.name}: ${pick(SPECIAL_LINES[n.name] || RESIDENT_LINES)}`);
+    else toast(`${n.name}: ${chatLine(n.name)}`);
   } else {
     const sp = SPOTS[hit.key];
     if (sp && sp.flavor.length) toast(pick(sp.flavor));
@@ -915,10 +968,12 @@ function update(dt, now) {
   }
   updateWalkers(dt);
   // timers and mood
-  if (!S.tasks.length) S.mood = Math.min(100, S.mood + dt * CFG.CALM_REGEN);
+  if (!S.tasks.length) { S.mood = Math.min(100, S.mood + dt * CFG.CALM_REGEN); S.sinceStep = 0; }
+  else S.sinceStep = (S.sinceStep || 0) + dt;
+  const idle = Math.min(CFG.IDLE_MAX, 1 + Math.max(0, S.sinceStep - CFG.IDLE_GRACE) / CFG.IDLE_RAMP);
   for (const task of [...S.tasks]) {
     task.t -= dt;
-    S.mood -= dt * (task.kind === 'emergency' ? CFG.DRAIN_EMERG : CFG.DRAIN_CHORE);
+    S.mood -= dt * idle * (task.kind === 'emergency' ? CFG.DRAIN_EMERG : CFG.DRAIN_CHORE);
     if (task.t <= 0) endTask(task, false);
   }
 
@@ -1244,7 +1299,7 @@ function endGame(won) {
 // The day is saved to the device every couple of seconds and whenever the page is hidden,
 // so a phone call, a killed browser tab or an accidental swipe never loses progress.
 // Quests are saved as {key, params, progress}; their functions are rebuilt from TASKS[key](params).
-const SAVE_KEY = 'maike-save', SAVE_VERSION = 1;
+const SAVE_KEY = 'maike-save', SAVE_VERSION = 2;
 const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
   'brunchOut', 'postersDone', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
