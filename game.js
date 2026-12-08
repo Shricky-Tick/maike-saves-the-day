@@ -56,25 +56,26 @@ const GROUND = [
   ' #####..#                         ',
   ' ########                         ',
 ];
-// Upstairs: stairs arrive top-right. West corridor = kitchen: fire exit + dining table at the top,
+// Upstairs: stairs arrive top-right. West corridor = kitchen (4 wide): fire exit + white oval dining table at the top
+// (with a free path along the counter to the fire exit),
 // long counter (brunch is served here) running north from the tea cupboard and coffee machine.
 // Kitchen bottom-left: fridge, dishwasher with the sink to its right, fire exit on the west wall.
 // Lounge: grey couch + black armchair on a carpet with a black coffee table between them; lamps by the couch and the standing desk.
 // One fridge top-left, the other next to the dishwasher. Kitchen poster wall right of the top fridge, then a bar table along that wall.
 // Frank's and Juan-Claude's fixed desks on the east wall.
 const UPSTAIRS = [
-  '        ##x################  ',
-  '        #..N#TTTTTTTTTT...#  ',
-  '        #kkN#.............Vvv',
-  '        #kkN#.............#  ',
-  '        #..N#.............#  ',
-  '        #..N#TTTTTTTTTT..T#  ',
-  '        #..N#LLLLLLTTTT..T#  ',
-  '        #..N#............T#  ',
-  '        #..N#7............#  ',
-  '        #..B#Cqqqq.......T#  ',
-  '        #..Q#Cnnqq.......T#  ',
-  '##4######..O#Cqqgq........#  ',
+  '       ###x################  ',
+  '       #...N#TTTTTTTTTT...#  ',
+  '       #kk.N#.............Vvv',
+  '       #kk.N#.............#  ',
+  '       #...N#.............#  ',
+  '       #...N#TTTTTTTTTT..T#  ',
+  '       #...N#LLLLLLTTTT..T#  ',
+  '       #...N#............T#  ',
+  '       #...N#7............#  ',
+  '       #...B#Cqqqq.......T#  ',
+  '       #...Q#Cnnqq.......T#  ',
+  '##4#####...O#Cqqgq........#  ',
   '#F..iii.....#.qqqq.......T#  ',
   'x...........#............T#  ',
   '#...FZZS...._....sss8.....#  ',

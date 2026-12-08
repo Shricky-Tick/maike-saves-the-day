@@ -43,6 +43,7 @@ Delivery: **December 11, 2026**. The game design lives in `DESIGN.md`. Read it b
   - Ground floor: `T` work table, `P` printer, `R` router, `E` entrance, `J` parcel shelf, `H` coat rack, `C` couch, `Y` mustard armchair, `W` window, `M` glass wall, `X` meeting table, `s` standing desk, `p` plant, `K` supplies shelves, `b` fuse box, `G` W.C. door.
   - Lamps: `5-8`. They are solid floor lamps, so keep them out of walkways.
   - Upstairs: `L` bookshelf, `g` black armchair, `n` coffee table, `N` kitchen counter, `B` brunch spot on the counter (just above the tea), `Q` tea supplies, `O` coffee machine, `F` fridge, `S` sink, `Z` dishwasher, `k` white oval dining table, `i` bar table (decorative, along the kitchen wall next to the poster).
+- **Fire exits** (`x`) must always stay reachable: don't put furniture in the only path to them. The BFS check covers this, as long as it tests every fire-exit tile.
 - **Seating rule**: never put a seat in the middle of a 1-tile dead-end aisle, because the resident walls in everything behind them. The west tables touch the north wall, so only the top end of each aisle is a seat. Re-run the reachability BFS over many random seatings after changing `SEATS`.
 - Positions hard-coded elsewhere, which you must update if the map changes:
   - `SEATS` and `FIXED_SEATS` (`[floor, x, y, facing]`)

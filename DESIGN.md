@@ -25,7 +25,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - Stairs arrive top-right. A long table row along the north wall, a second row with the bookshelf.
 - Lounge: **grey couch** and a **black armchair** on a carpet, with a black coffee table (2 tiles) between them. Floor lamps stand by the couch and by the standing desk.
 - **Frank** and **Juan-Claude** have fixed desks on the east wall. Everyone else gets a random seat each game.
-- West corridor = kitchen. At the top: fire exit and a **white oval dining table**. A **long counter** runs north along the wall.
+- West corridor = kitchen (4 tiles wide). At the top: fire exit and a **white oval dining table**, with a free path along the counter so the **fire exit is never blocked**. A **long counter** runs north along the wall.
   **Brunch goes on the counter just above the tea station**, which sits above the coffee machine.
 - Kitchen bottom-left: a community poster wall right of the top fridge, then a decorative bar table along that wall (the poster stays reachable); one fridge in the corner, the other fridge next to the dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
 
