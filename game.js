@@ -61,7 +61,7 @@ const GROUND = [
 // long counter (brunch is served here) running north from the tea cupboard and coffee machine.
 // Kitchen bottom-left: fridge, dishwasher with the sink to its right, fire exit on the west wall.
 // Lounge: grey couch + black armchair on a carpet with a black coffee table between them; lamps by the couch and the standing desk.
-// One fridge top-left, the other next to the dishwasher. Kitchen poster wall right of the top fridge, then a bar table along that wall.
+// One fridge top-left, the other next to the dishwasher. Bar table along the wall ending at the top fridge, kitchen poster wall right of the bar.
 // Frank's and Juan-Claude's fixed desks on the east wall.
 const UPSTAIRS = [
   '       ###x################  ',
@@ -75,8 +75,8 @@ const UPSTAIRS = [
   '       #...N#7............#  ',
   '       #...B#Cqqqq.......T#  ',
   '       #...Q#Cnnqq.......T#  ',
-  '##4#####...O#Cqqgq........#  ',
-  '#F..iii.....#.qqqq.......T#  ',
+  '#####4##...O#Cqqgq........#  ',
+  '#Fiii.......#.qqqq.......T#  ',
   'x...........#............T#  ',
   '#...FZZS...._....sss8.....#  ',
   '###########################  ',
