@@ -16,7 +16,7 @@
   #app { display: flex; flex-direction: column; height: 100dvh; max-width: 520px; margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 6px) 10px env(safe-area-inset-bottom); }
   /* Touch phones: keep the D-pad and buttons well above Android's back / home gesture area */
-  @media (pointer: coarse) { #app { padding-bottom: calc(env(safe-area-inset-bottom) + 34px); } }
+  @media (pointer: coarse) { #app { padding-bottom: calc(env(safe-area-inset-bottom) + 58px); } }
 
   #hud { display: flex; align-items: center; gap: 10px; padding: 2px 0 8px; }
   /* Time and mood look deliberately different: a clock pill vs. a mood card with a face */
@@ -134,6 +134,7 @@
   <p>The residents need you. The posters need updating. The tea supply is in danger.</p>
   <p class="small">D-pad: walk · walk into things to do quests<br>A: use / talk / next message · hold B: run<br>📱 phone jobs · 📜 missed messages<br>
   Your first job: give a visitor the tour. Then keep the Office Mood up until 18:00!</p>
+  <button id="continueBtn" class="hidden">Continue your day ♥</button><br>
   <button id="startBtn">Start the day ♥</button><br>
   <button id="skipBtn" class="ghost">Skip the tour</button>
 </div></div>

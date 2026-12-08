@@ -106,10 +106,16 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 ## Screen layout (phone)
 - The dialog box sits **below** the map, never on top of it, so it can't hide Maike. Its space is always reserved (`visibility`, not `display`), so the layout doesn't jump.
-- `resize()` caps the map at `min(42% of height, height - 380px)` (426px on touch screens) so everything fits down to 360×640.
-- On touch screens (`pointer: coarse`), `#app` gets 34px extra bottom padding so the D-pad and A/B sit above Android's back/home gesture area.
+- `resize()` caps the map at `min(42% of height, height - 380px)` (450px on touch screens) so everything fits down to 360×640.
+- On touch screens (`pointer: coarse`), `#app` gets 58px extra bottom padding so the D-pad and A/B sit well above Android's back/home gesture area.
 - **Android back = pause, not exit**: `armBackTrap()` pushes one history entry during a user tap (Start, resume, closing the log). The back gesture pops it, and `popstate` pauses the game. Browsers ignore history entries added without a tap, so only re-arm from tap handlers. `beforeunload` asks "Leave site?" while a day is running.
 - If you add UI below the map, re-check 375×667 and 360×640 with a long tip message.
+
+## Autosave
+- `saveGame()` writes `localStorage['maike-save']` every 2 s, plus on `visibilitychange` (hidden) and `pagehide`. `endGame` and `startGame` clear it. The title screen shows "Continue your day (HH:MM)" when a save exists (`continueGame()`).
+- Saved data: the fields in `STATE_FIELDS`, Maike's position, NPCs (`NPC_FIELDS`), quests as `{key, params, i, t, remaining, waitT, visitor name}`, and which quest owns the follower.
+- **Quests are rebuilt from `TASKS[key](params)`.** So every random choice inside a quest template must be stored in its `p` argument (`const n = (p.n ||= pickResident())`), or a restored quest won't match the saved one. World side effects (darkness, hidden Bruno, spawned visitors) live in the saved state, so `onStart` is NOT re-run on restore. `RESTORING` makes `residentAvailable()` return true while rebuilding.
+- If you add state that matters mid-day, add it to `STATE_FIELDS` (or `NPC_FIELDS`), and bump `SAVE_VERSION` if old saves would break.
 
 ## Pause and sound
 - `S.userPaused` is the player's pause (⏸ button / Esc, pause card). `S.paused` is the automatic pause while the tab is hidden. Both stop `update()`, dialogs and particles.

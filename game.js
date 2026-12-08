@@ -254,7 +254,8 @@ function nextVisitorName() {
   if (!S.visitorBag || !S.visitorBag.length) S.visitorBag = shuffle(VISITORS);
   return S.visitorBag.pop();
 }
-function residentAvailable(name) { const n = S.npcs.find((n) => n.name === name); return n && !n.hidden; }
+let RESTORING = false; // while rebuilding quests from a save, skip "is this person around?" checks
+function residentAvailable(name) { if (RESTORING) return true; const n = S.npcs.find((n) => n.name === name); return n && !n.hidden; }
 function pickResident(exclude = []) {
   return pick(S.npcs.filter((n) => n.kind === 'resident' && !n.hidden && !exclude.includes(n.name)).map((n) => n.name));
 }
@@ -263,7 +264,7 @@ function pickResident(exclude = []) {
 // and rescues. She never cleans up after people or serves them.
 const TASKS = {
   // ---------- tutorial part 2: the phone (starts right after the tour) ----------
-  tutorialPhone() {
+  tutorialPhone(p) {
     const v = S.newResident || 'the new resident';
     return {
       kind: 'chore', tutorial: true, title: `Send ${v} the welcome email`, duration: Infinity,
@@ -275,8 +276,8 @@ const TASKS = {
     };
   },
   // ---------- the tutorial: a first visitor's tour that teaches the whole layout ----------
-  tutorial() {
-    const v = nextVisitorName();
+  tutorial(p) {
+    const v = (p.v ||= nextVisitorName());
     return {
       kind: 'chore', tutorial: true, title: `First job of the day: show ${v} around!`, duration: Infinity,
       onStart(t) { t.visitor = spawnVisitor(v); return !!t.visitor; },
@@ -310,8 +311,8 @@ const TASKS = {
       doneMsg: 'Fresh posters everywhere. The community is informed!',
     };
   },
-  tour() {
-    const v = nextVisitorName();
+  tour(p) {
+    const v = (p.v ||= nextVisitorName());
     return {
       kind: 'chore', title: `${v} is at the door and wants a tour!`, duration: 290,
       onStart(t) { t.visitor = spawnVisitor(v); return !!t.visitor; },
@@ -349,8 +350,8 @@ const TASKS = {
   },
 
   // ---------- emergencies: Maike saves the day ----------
-  printerEm() {
-    const n = pickResident();
+  printerEm(p) {
+    const n = (p.n ||= pickResident());
     return {
       kind: 'emergency', title: `${n} can't operate the printer. It's an emergency printing situation!`, duration: 95,
       steps: [
@@ -381,8 +382,8 @@ const TASKS = {
       doneMsg: 'Let there be light! Peter promises never again.',
     };
   },
-  bulb() {
-    const lamp = pick(['lamp1', 'lamp2', 'lamp3', 'lamp4']);
+  bulb(p) {
+    const lamp = (p.lamp ||= pick(['lamp1', 'lamp2', 'lamp3', 'lamp4']));
     return {
       kind: 'emergency', title: `A lamp just went "pop": ${SPOTS[lamp].label.toLowerCase()}.`, duration: 95,
       onStart() { S.brokenLamp = lamp; return true; },
@@ -393,8 +394,8 @@ const TASKS = {
       ],
     };
   },
-  wifi() {
-    const n = pickResident();
+  wifi(p) {
+    const n = (p.n ||= pickResident());
     return {
       kind: 'emergency', title: `The Wi-Fi is down. ${n} is refreshing every 3 seconds.`, duration: 70,
       steps: [{ at: 'router', hint: 'Rescue the Wi-Fi', say: 'You whisper to the router. It comes back online.' }],
@@ -497,9 +498,10 @@ function spawnTask(key) {
 }
 
 function startTask(key) {
-  const tpl = TASKS[key]();
+  const params = {};
+  const tpl = TASKS[key](params);
   if (!tpl) return false;
-  const task = { ...tpl, key, id: ++S.uid, i: 0, t: tpl.duration, color: TASK_COLORS[S.colorIdx++ % TASK_COLORS.length] };
+  const task = { ...tpl, key, params, id: ++S.uid, i: 0, t: tpl.duration, color: TASK_COLORS[S.colorIdx++ % TASK_COLORS.length] };
   if (task.onStart && !task.onStart(task)) return false;
   S.tasks.push(task);
   if (task.tutorial) S.tutorial = true;
@@ -1019,7 +1021,7 @@ function resize() {
   // keep the canvas from eating the controls on short screens
   // leave room for HUD, the dialog strip below the map, buttons row, quest list and controls (~380px)
   const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-  const maxH = Math.min(window.innerHeight * 0.42, window.innerHeight - (touch ? 426 : 380)); // touch: room for the raised controls
+  const maxH = Math.min(window.innerHeight * 0.42, window.innerHeight - (touch ? 450 : 380)); // touch: room for the raised controls
   const cssW = Math.min(w, maxH * VW / VH);
   cv.style.width = cssW + 'px';
   cv.style.margin = '0 auto';
@@ -1212,6 +1214,7 @@ function renderHud() {
 // ===================== Flow =====================
 function endGame(won) {
   S.over = true;
+  clearSave(); // a finished day starts fresh next time
   const firstWin = won && !dayWonBefore();
   if (won) localStorage.setItem('maike-day-won', '1');
   jingle(won ? 'win' : 'lose');
@@ -1234,7 +1237,75 @@ function endGame(won) {
   document.getElementById('endScreen').classList.remove('hidden');
 }
 
+// ===================== Autosave =====================
+// The day is saved to the device every couple of seconds and whenever the page is hidden,
+// so a phone call, a killed browser tab or an accidental swipe never loses progress.
+// Quests are saved as {key, params, progress}; their functions are rebuilt from TASKS[key](params).
+const SAVE_KEY = 'maike-save', SAVE_VERSION = 1;
+const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT'];
+const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
+  'brunchOut', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
+let saveT = 0;
+function saveGame() {
+  if (!S || !S.running || S.over) return;
+  try {
+    const data = { v: SAVE_VERSION, savedAt: Date.now() };
+    for (const k of STATE_FIELDS) data[k] = S[k];
+    data.p = { x: S.p.x, y: S.p.y, dir: S.p.dir };
+    data.npcs = S.npcs.map((n) => Object.fromEntries(NPC_FIELDS.filter((f) => n[f] !== undefined).map((f) => [f, n[f]])));
+    data.tasks = S.tasks.map((t) => ({ key: t.key, params: t.params, id: t.id, i: t.i, t: isFinite(t.t) ? t.t : null,
+      color: t.color, remaining: t.remaining, total: t.total, waitT: t.waitT, visitor: t.visitor ? t.visitor.name : null }));
+    data.follower = S.follower ? S.follower.task.id : null;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch (e) { /* storage full or blocked: the game just keeps going */ }
+}
+function readSave() {
+  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === SAVE_VERSION ? d : null; } catch (e) { return null; }
+}
+function clearSave() { localStorage.removeItem(SAVE_KEY); }
+function restoreState(d) {
+  const st = newState();
+  for (const k of STATE_FIELDS) if (d[k] !== undefined) st[k] = d[k];
+  Object.assign(st.p, { x: d.p.x, y: d.p.y, fx: d.p.x, fy: d.p.y, t: 1, dir: d.p.dir });
+  st.npcs = d.npcs.map((n) => ({ ...n }));
+  S = st;
+  RESTORING = true;
+  try {
+    S.tasks = d.tasks.map((ts) => {
+      const tpl = TASKS[ts.key](ts.params || {});
+      if (!tpl) return null;
+      const task = { ...tpl, key: ts.key, params: ts.params || {}, id: ts.id, i: ts.i, t: ts.t == null ? Infinity : ts.t,
+        color: ts.color, remaining: ts.remaining, total: ts.total, waitT: ts.waitT };
+      if (ts.visitor) task.visitor = S.npcs.find((n) => n.name === ts.visitor && n.kind === 'visitor') || null;
+      return task;
+    }).filter(Boolean);
+  } finally { RESTORING = false; }
+  const ft = S.tasks.find((t) => t.id === d.follower);
+  if (ft && ft.visitor) S.follower = { task: ft, npc: ft.visitor, fx: ft.visitor.x, fy: ft.visitor.y };
+}
+function continueGame() {
+  const d = readSave();
+  if (!d) return startGame(false);
+  restoreState(d);
+  S.running = true;
+  document.getElementById('floorName').textContent = FLOORS[S.floor].name;
+  ['startScreen', 'endScreen', 'pauseScreen', 'logScreen'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+  resize();
+  audioInit(); audioPause(false); SFX.start(); musicStart('day');
+  armBackTrap();
+  toast(S.tutorial ? 'Welcome back! Let\'s finish the tour.' : `Welcome back, Maike! It's ${fmtTime(S.min)}. The office missed you.`, 2500);
+}
+// title screen: offer to continue a saved day
+function refreshContinueButton() {
+  const d = readSave(), btn = document.getElementById('continueBtn');
+  if (!btn) return;
+  btn.classList.toggle('hidden', !d);
+  if (d) btn.textContent = `Continue your day (${d.tutorial ? 'tour' : fmtTime(d.min)}) ♥`;
+}
+addEventListener('pagehide', saveGame);
+
 function startGame(skipTour) {
+  clearSave();
   S = newState();
   S.running = true;
   document.getElementById('floorName').textContent = FLOORS[0].name;
@@ -1250,8 +1321,11 @@ function startGame(skipTour) {
 }
 document.getElementById('startBtn').addEventListener('click', () => startGame(false));
 document.getElementById('skipBtn').addEventListener('click', () => startGame(true));
+document.getElementById('continueBtn').addEventListener('click', continueGame);
+refreshContinueButton();
 document.getElementById('againBtn').addEventListener('click', () => startGame(true));
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveGame(); // phones may kill a background tab at any moment
   if (S) S.paused = document.hidden;
   audioPause(document.hidden || (S && S.userPaused));
 });
@@ -1264,6 +1338,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   update(dt, now);
+  if ((saveT -= dt) <= 0) { saveT = 2; saveGame(); }
   if (S.fade > 0) S.fade = Math.max(0, S.fade - dt * 4);
   if (!S.userPaused) updateToast(dt);
   if (S.running && !S.paused && !S.userPaused) updateParticles(dt);
@@ -1274,4 +1349,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // debug helpers for testing in the console
-window.__game = { get S() { return S; }, spawnTask, startTask, interact, changeFloor, startGame, usePhone, CFG };
+window.__game = { get S() { return S; }, spawnTask, startTask, interact, changeFloor, startGame, usePhone, saveGame, readSave, continueGame, CFG };
