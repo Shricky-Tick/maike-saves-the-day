@@ -83,6 +83,10 @@ Fixed desks (`FIXED_SEATS`): Frank and Juan-Claude upstairs, Gabriele at the bac
 
 Visitor names come from a shuffled bag (`nextVisitorName()`), so they don't repeat.
 
+Tutorial: `TASKS.tutorial` (the tour) ends at the entrance. Its `onDone` starts `TASKS.tutorialPhone`, the 📱 welcome email. Both are `tutorial: true`, which freezes the clock. In `endTask`, `doneMsg` is shown **before** `onDone` runs, so a follow-up quest's messages come after it.
+
+Testing note: when the browser pane is hidden, `requestAnimationFrame` doesn't fire, so the clock won't move in scripted tests. Check state flags instead.
+
 Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.

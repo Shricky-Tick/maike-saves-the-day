@@ -255,6 +255,18 @@ function pickResident(exclude = []) {
 // Tone rule: Maike is the coordinator and the hero. She organises, fixes, decides
 // and rescues. She never cleans up after people or serves them.
 const TASKS = {
+  // ---------- tutorial part 2: the phone (starts right after the tour) ----------
+  tutorialPhone() {
+    const v = S.newResident || 'the new resident';
+    return {
+      kind: 'chore', tutorial: true, title: `Send ${v} the welcome email`, duration: Infinity,
+      steps: [
+        { at: 'phone', hint: '📱 Send the welcome email', say: `Welcome email sent to ${v}: house rules, Wi-Fi password, brunch dates.`,
+          tip: 'Some jobs happen on your phone: calls, orders, emails. When the 📱 button glows, tap it (or press A with nothing in front of you).' },
+      ],
+      doneMsg: 'Tutorial done! Now the real day starts. New quests arrive on your phone. Keep the Office Mood up until 18:00!',
+    };
+  },
   // ---------- the tutorial: a first visitor's tour that teaches the whole layout ----------
   tutorial() {
     const v = nextVisitorName();
@@ -273,13 +285,11 @@ const TASKS = {
           tip: 'The supplies closet is through the little door in the top-left corner.' },
         { at: 'coffee', follow: true, hint: 'Show them the kitchen upstairs', say: '"The kitchen! Coffee, tea, and on brunch day: this counter."',
           tip: 'Walk onto the stairs ◀ just right of the printer to go upstairs. The kitchen is in the corridor on the left.' },
-        { at: 'phone', follow: true, hint: '📱 Send the welcome email', say: 'Welcome email sent: house rules, Wi-Fi password, brunch dates.',
-          tip: 'Some jobs happen on your phone. When the 📱 button glows, tap it (or press A).' },
-        { at: 'entry', follow: true, hint: 'Walk them back to the entrance', say: `${v} signed up on the spot! Welcome to the community!`,
+        { at: 'entry', follow: true, hint: 'Walk them back to the entrance', say: `${v} loved it and signed up on the spot! Welcome to the community!`,
           tip: 'Last step: back downstairs and walk them to the entrance.' },
       ],
-      onDone() { S.stats.signed++; },
-      doneMsg: 'Tour done! Now the real day starts. New quests arrive on your phone. Keep the Office Mood up until 18:00!',
+      onDone() { S.stats.signed++; S.newResident = v; startTask('tutorialPhone'); },
+      doneMsg: 'Tour done! One more thing before the day starts...',
     };
   },
   // ---------- big scheduled jobs ----------
@@ -501,8 +511,8 @@ function endTask(task, ok) {
     S.mood = Math.min(100, S.mood + CFG.DONE_BONUS);
     S.stats.done++;
     if (task.kind === 'emergency') S.stats.emergencies++;
-    if (task.onDone) task.onDone(task);
     toast(task.doneMsg || 'Sorted! Another day saved.', 2200, task.tutorial ? 'tip' : undefined);
+    if (task.onDone) task.onDone(task); // after the message, so a follow-up quest's messages come next
     burst(task.color);
   } else {
     S.mood -= CFG.FAIL_HIT;

@@ -30,7 +30,10 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - Kitchen bottom-left: a decorative bar table along the wall, ending at the top fridge, with the community poster wall right of the bar (reachable); one fridge in the corner, the other fridge next to the dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
 
 ## Core loop
-1. **Tutorial = the first quest.** A visitor arrives. Maike gives the tour: meeting room → printer → supplies room → kitchen upstairs → phone (welcome email) → back to the entrance. Tips explain controls, markers, edge arrows, the stairs and the phone. **The clock is frozen during the tour.** There is a "Skip the tour" button for replays.
+1. **Tutorial = the first quests.**
+   - **Part 1, the tour:** a visitor arrives and Maike shows them around: meeting room (the visitor must be inside) → printer → supplies closet → kitchen upstairs → **see them out** at the entrance. They sign up.
+   - **Part 2, the phone:** a separate quest to send the new resident the welcome email with the 📱 button, which teaches phone jobs.
+   - Tips explain the controls, markers, edge arrows and the stairs. **The clock stays frozen until both parts are done.** "Skip the tour" skips both, for replays.
 2. Then the day runs from 09:00 to 18:00, about 9 minutes of real time.
 3. Quests arrive on Maike's phone. **At most 2 are on screen at once.** Extra quests wait in a queue, and their timers don't run while they wait. After each finished quest there's a short breather before the next one appears.
 4. **Office Mood** (0–100) drains slowly while quests are open. Emergencies drain it faster. Failing a quest costs 15. Finishing one gives 8 back.
