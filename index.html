@@ -3,64 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#1b1b22">
+<meta name="theme-color" content="#3a3150">
 <title>Maike Saves the Day in the Office</title>
 <style>
+  :root { --bg: #3a3150; --card: #4a3f66; --cream: #fff8ec; --ink: #3b2b3b; --pink: #ff8fb1; --pinkDk: #e5678f;
+    --mint: #9fe0c0; --lav: #b9a8ff; --butter: #ffe08a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: #1b1b22; color: #f3eee2;
-    font: 13px/1.3 ui-monospace, "Courier New", monospace; overflow: hidden;
+  html, body { margin: 0; height: 100%; color: var(--cream);
+    background: radial-gradient(circle at 50% 0%, #51466e 0%, var(--bg) 60%);
+    font: 13px/1.3 ui-rounded, "SF Pro Rounded", "Nunito", "Trebuchet MS", system-ui, sans-serif; overflow: hidden;
     user-select: none; -webkit-user-select: none; touch-action: none; }
   #app { display: flex; flex-direction: column; height: 100dvh; max-width: 520px; margin: 0 auto;
-    padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom); }
+    padding: calc(env(safe-area-inset-top) + 6px) 10px env(safe-area-inset-bottom); }
 
-  #hud { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
-  #clock { font-size: 18px; font-weight: bold; min-width: 58px; }
+  #hud { display: flex; align-items: center; gap: 10px; padding: 2px 0 8px; }
+  #clock { font-size: 18px; font-weight: 800; min-width: 62px; background: var(--cream); color: var(--ink);
+    border-radius: 10px; padding: 3px 8px; text-align: center; box-shadow: 0 3px 0 #2a2338; }
   #moodWrap { flex: 1; }
-  #moodLabel { font-size: 10px; opacity: .8; }
-  #moodBar { height: 10px; background: #333; border: 2px solid #f3eee2; }
-  #moodFill { height: 100%; width: 100%; background: #6c6; transition: width .2s; }
-  #floorName { font-size: 10px; opacity: .8; text-align: right; min-width: 70px; }
+  #moodLabel { font-size: 10px; font-weight: 700; letter-spacing: .06em; opacity: .9; margin-bottom: 2px; }
+  #moodLabel::before { content: "♥ "; color: var(--pink); }
+  #moodBar { height: 12px; background: #2a2338; border-radius: 99px; padding: 2px; }
+  #moodFill { height: 100%; width: 100%; border-radius: 99px; background: var(--mint); transition: width .2s, background .4s; }
+  #floorName { font-size: 10px; font-weight: 700; opacity: .85; text-align: right; min-width: 70px; }
 
   #stage { position: relative; width: 100%; }
-  canvas { display: block; width: 100%; image-rendering: pixelated; background: #000; border: 2px solid #f3eee2; }
+  canvas#c { display: block; width: 100%; image-rendering: pixelated; background: #2a2433;
+    border-radius: 12px; border: 3px solid var(--cream); box-shadow: 0 4px 0 #2a2338; }
   /* Retro RPG-style dialog box with the speaker's portrait */
-  #dialog { position: absolute; left: 4px; right: 4px; bottom: 4px; display: none; gap: 6px; align-items: stretch;
-    background: #fbf8ef; color: #2a2230; border: 3px solid #2a2230; border-radius: 6px;
-    box-shadow: inset 0 0 0 2px #fbf8ef, inset 0 0 0 4px #8fa7c4; padding: 6px; min-height: 64px; }
-  #portraitBox { flex: none; width: 56px; height: 56px; background: #dfe9f3; border: 2px solid #2a2230; border-radius: 4px; overflow: hidden; }
-  #portrait { width: 52px; height: 52px; image-rendering: pixelated; border: none; background: none; }
+  #dialog { position: absolute; left: 6px; right: 6px; bottom: 8px; display: none; gap: 8px; align-items: stretch;
+    background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px;
+    box-shadow: inset 0 0 0 2px var(--cream), inset 0 0 0 4px var(--lav), 0 3px 0 rgba(0,0,0,.25); padding: 7px; min-height: 66px; }
+  #portraitBox { flex: none; width: 56px; height: 56px; background: #e6e0ff; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+  #portrait { width: 52px; height: 52px; image-rendering: pixelated; }
   #dbody { flex: 1; min-width: 0; }
-  #dname { font-weight: bold; font-size: 11px; color: #a8324a; margin-bottom: 2px; }
-  #dtext { font-size: 12px; line-height: 1.35; }
+  #dname { font-weight: 800; font-size: 11px; color: var(--pinkDk); margin-bottom: 2px; }
+  #dtext { font-size: 13px; line-height: 1.35; }
 
-  #hands { padding: 4px 0; font-size: 11px; opacity: .9; }
-  #tasks { flex: 1; overflow-y: auto; min-height: 60px; }
-  .task { border-left: 6px solid; background: #26262f; margin: 4px 0; padding: 4px 6px; }
-  .task .t { font-size: 11px; }
-  .task .h { font-size: 11px; opacity: .8; }
-  .task .bar { height: 3px; background: #444; margin-top: 3px; }
-  .task .bar div { height: 100%; }
-  .task.em .t::before { content: "⚠ "; }
+  #hands { padding: 8px 2px 2px; font-size: 11px; font-weight: 700; opacity: .9; }
+  #tasks { flex: 1; overflow-y: auto; min-height: 60px; padding-bottom: 4px; }
+  .task { border-left: 7px solid; background: var(--card); margin: 5px 0; padding: 5px 8px; border-radius: 10px; }
+  .task .t { font-size: 12px; font-weight: 700; }
+  .task .h { font-size: 11px; opacity: .85; margin-top: 1px; }
+  .task .bar { height: 4px; background: #2a2338; margin-top: 4px; border-radius: 99px; overflow: hidden; }
+  .task .bar div { height: 100%; border-radius: 99px; }
+  .task.em .t::before { content: "⚡ "; }
 
-  #controls { display: flex; justify-content: space-between; align-items: center; height: 150px; flex: none; }
+  #controls { display: flex; justify-content: space-between; align-items: center; height: 150px; flex: none; padding: 0 4px; }
   #dpad { width: 140px; height: 140px; position: relative; touch-action: none; }
-  #dpad div { position: absolute; background: #3a3a46; border: 2px solid #55556a; }
-  #dpad .h { left: 0; right: 0; top: 47px; height: 46px; border-radius: 6px; }
-  #dpad .v { top: 0; bottom: 0; left: 47px; width: 46px; border-radius: 6px; }
-  #dpad .c { left: 47px; top: 47px; width: 46px; height: 46px; border: none; }
+  #dpad div { position: absolute; background: #5b4f7c; box-shadow: 0 4px 0 #2a2338; }
+  #dpad .h { left: 0; right: 0; top: 47px; height: 46px; border-radius: 12px; }
+  #dpad .v { top: 0; bottom: 0; left: 47px; width: 46px; border-radius: 12px; }
+  #dpad .c { left: 47px; top: 47px; width: 46px; height: 46px; box-shadow: none; }
   .btns { display: flex; gap: 14px; align-items: center; }
-  .btn { width: 64px; height: 64px; border-radius: 50%; background: #a8324a; border: 3px solid #d65a72;
-    display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; touch-action: none; }
-  .btn.b { width: 52px; height: 52px; background: #3a3a46; border-color: #55556a; font-size: 14px; margin-top: 30px; }
-  .btn.on { filter: brightness(1.4); }
+  .btn { width: 66px; height: 66px; border-radius: 50%; background: var(--pink); color: var(--ink); box-shadow: 0 5px 0 var(--pinkDk);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; touch-action: none; }
+  .btn.b { width: 52px; height: 52px; background: var(--lav); box-shadow: 0 5px 0 #8f7fd6; font-size: 15px; margin-top: 30px; }
+  .btn.on { transform: translateY(3px); box-shadow: 0 2px 0 var(--pinkDk); }
+  .btn.b.on { box-shadow: 0 2px 0 #8f7fd6; }
 
-  .overlay { position: fixed; inset: 0; background: rgba(15,15,20,.94); display: flex; align-items: center;
+  .overlay { position: fixed; inset: 0; background: rgba(42,35,56,.96); display: flex; align-items: center;
     justify-content: center; text-align: center; padding: 24px; z-index: 10; }
-  .overlay .box { max-width: 400px; }
-  .overlay h1 { font-size: 22px; margin: 0 0 12px; }
-  .overlay p { opacity: .9; }
-  .overlay button { font: inherit; font-size: 16px; padding: 10px 24px; margin-top: 16px; background: #f3eee2;
-    color: #1b1b22; border: 3px solid #a8324a; }
+  .overlay .box { max-width: 380px; background: var(--cream); color: var(--ink); border-radius: 18px; padding: 20px 18px;
+    border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--cream), inset 0 0 0 5px var(--lav), 0 6px 0 rgba(0,0,0,.3); }
+  .overlay h1 { font-size: 22px; margin: 6px 0 10px; line-height: 1.15; }
+  .overlay p { margin: 8px 0; }
+  .overlay .small { font-size: 12px; opacity: .8; }
+  .overlay canvas { width: 96px; height: 96px; image-rendering: pixelated; background: #e6e0ff; border-radius: 16px; border: 3px solid var(--ink); }
+  .overlay button { font: inherit; font-weight: 800; font-size: 16px; padding: 10px 26px; margin-top: 12px; background: var(--pink);
+    color: var(--ink); border: none; border-radius: 99px; box-shadow: 0 5px 0 var(--pinkDk); }
+  .overlay button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pinkDk); }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -87,21 +98,24 @@
 </div>
 
 <div class="overlay" id="startScreen"><div class="box">
+  <canvas class="portraitBig" width="32" height="32"></canvas>
   <h1>Maike Saves the Day<br>in the Office</h1>
-  <p>Residents need you. Posters need hanging. The tea is running low.</p>
-  <p style="font-size:12px">D-pad: walk · walk into things to use them · A: interact · hold B: run<br>
-  Keep the Office Mood above zero until 18:00.</p>
-  <button id="startBtn">Start the day</button>
+  <p>The residents need you. The posters need updating. The tea supply is in danger.</p>
+  <p class="small">D-pad: walk · walk into things to use them<br>A: interact · hold B: run<br>
+  Keep the Office Mood up until 18:00!</p>
+  <button id="startBtn">Start the day ♥</button>
 </div></div>
 
 <div class="overlay hidden" id="endScreen"><div class="box">
+  <canvas class="portraitBig" width="32" height="32"></canvas>
   <h1 id="endTitle"></h1>
   <p id="endText"></p>
-  <p id="endStats" style="font-size:12px"></p>
+  <p id="endStats" class="small"></p>
   <button id="againBtn">Play again</button>
 </div></div>
 
 <script src="sprites.js"></script>
+<script src="tiles.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

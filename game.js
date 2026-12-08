@@ -24,18 +24,18 @@ const SCHEDULE = [[4, 'posters'], [70, 'tour'], [120, 'brunch'], [260, 'tour'], 
 const RESIDENTS = ['Gabriele', 'Peter', 'Michael', 'Amal', 'Bruno', 'Charlotte', 'Ching', 'Dekel', 'Frank', 'Juan-Claude', 'Nina'];
 const VISITORS = ['Lena', 'Tobias', 'Sophie', 'Jonas', 'Mia', 'Kai', 'Greta', 'Emil'];
 const NPC_COLORS = ['#e57373', '#64b5f6', '#81c784', '#ffb74d', '#ba68c8', '#4db6ac', '#f06292', '#a1887f', '#90a4ae', '#dce775', '#7986cb'];
-const TASK_COLORS = ['#ff5252', '#40c4ff', '#ffab40', '#e040fb', '#69f0ae', '#ffd740', '#ff6e40', '#b2ff59'];
+const TASK_COLORS = ['#ff8fb1', '#7fd3ff', '#ffc46b', '#c9a8ff', '#8fe3b0', '#ffe08a', '#ff9f80', '#b6f07a'];
 
 // ===================== Maps =====================
 const GROUND = [
-  '##########1#######2#######',
+  '####AA####1#######2#######',
   '#p.............PPU......H#',
   '#.TT..TT..TT.............E',
   '#.TT..TT..TT...........5.#',
   '#.TT..TT..TT.......DDR...#',
-  '#.TT..TT..TT.......DDD.YCW',
-  '#......6...........DDD.YCW',
-  '3.........BBBB.........YCW',
+  '#.TT..TT..TT.......DDDrYCW',
+  '#......6...........DDDrYCW',
+  '3.........BBBB........rYCW',
   '#.........BBBB.......7...W',
   '#MMMMMdMMM...............#',
   '#mmmmmmmmM...............#',
@@ -61,7 +61,8 @@ const LEGEND = {
   '#': { solid: 1, color: '#6b5d4f' },
   ' ': { solid: 1, color: '#000' },
   '.': { color: '#9c978e' },
-  'm': { color: '#7f88aa' }, 'd': { color: '#7f88aa' },
+  'm': { color: '#7f88aa' }, 'r': { color: '#b4505a' },
+  'A': { solid: 1, color: '#6b5d4f', spot: 'art' }, 'd': { color: '#7f88aa' },
   'M': { solid: 1, color: '#3b4a8c' },
   'W': { solid: 1, color: '#bfe3f2' },
   'U': { color: '#2b2b2b', stairs: 1, code: '▲' },
@@ -106,6 +107,7 @@ const SPOTS = {
   couch: { label: 'Couch', flavor: ['The green couch. Do not get comfortable.'] },
   meeting: { label: 'Meeting room', flavor: ['Booked. Always booked.'] },
   standing: { label: 'Standing desk', flavor: ['Nobody is standing at the standing desk.'] },
+  art: { label: 'Painting', flavor: ['The big blue painting. Very calming. Like you in a crisis.'] },
   plant: { label: 'Plant', flavor: ['A very large plant. Thriving.'] },
   chair: { label: 'Yellow chair', flavor: ['A mustard armchair. Iconic.'] },
   coats: { label: 'Coat rack', flavor: ['Seventeen coats. Eleven residents.'] },
@@ -130,7 +132,9 @@ const RESIDENT_LINES = [
   "I'm on a call. (They are not on a call.)", 'Love the new posters!', 'Is the Wi-Fi slow or is it me?',
   'Can I book the meeting room for... always?', 'You look busy. Want a coffee? No? OK.',
 ];
-const SPECIAL_LINES = { Gabriele: ['I am definitely not making a video game about you.'] };
+const SPECIAL_LINES = {};
+// Hidden note: talk to the coat rack 3 times. Keep the giver anonymous.
+const SECRET_SANTA_NOTE = 'There is a note tucked in a coat pocket: "Merry Christmas, Maike! Thank you for making this place feel like home. Your Secret Santa"';
 
 // Seats: [floor, x, y]
 const SEATS = [[0, 1, 3], [0, 4, 4], [0, 5, 2], [0, 8, 3], [0, 9, 5], [0, 12, 4], [0, 12, 11], [0, 17, 11], [0, 14, 8], [1, 4, 4], [1, 12, 3]];
@@ -175,6 +179,7 @@ function newState() {
     uid: 0, colorIdx: 0,
     stats: { done: 0, failed: 0, signed: 0, emergencies: 0 },
     toastQ: [], toastT: 0, toastCur: null, toastChars: 0, fade: 0, steps: 0,
+    coatTries: 0, foundNote: false, particles: [],
   };
 }
 
@@ -184,16 +189,18 @@ function pickResident(exclude = []) {
   return pick(S.npcs.filter((n) => n.kind === 'resident' && !n.hidden && !exclude.includes(n.name)).map((n) => n.name));
 }
 
+// Tone rule: Maike is the coordinator and the hero. She organises, fixes, decides
+// and rescues. She never cleans up after people or serves them.
 const TASKS = {
-  // ---------- chores ----------
+  // ---------- big scheduled jobs ----------
   posters() {
     const spots = shuffle(['poster1', 'poster2', 'poster3', 'poster4']).slice(0, 3);
     return {
       kind: 'chore', title: 'The community posters are out of date!', duration: 170,
       steps: [
-        { any: spots, hint: 'Take down the old posters', say: 'Ripped down an old poster.', fx: (t, k) => (S.posterState[k] = 'none') },
-        { at: 'printer', give: 'new posters', hint: 'Print new posters', say: 'Printed a fresh stack of posters.' },
-        { any: spots, need: 'new posters', hint: 'Hang the new posters', say: 'Poster hung. Perfectly straight. Mostly.', fx: (t, k) => (S.posterState[k] = 'new') },
+        { any: spots, hint: 'Take down the old posters', say: 'Old poster down. Last month is history.', fx: (t, k) => (S.posterState[k] = 'none') },
+        { at: 'printer', give: 'new posters', hint: 'Print your new designs', say: 'Fresh posters, hot off the printer. You designed them, obviously.' },
+        { any: spots, need: 'new posters', hint: 'Hang the new posters', say: 'Poster up. Perfectly straight.', fx: (t, k) => (S.posterState[k] = 'new') },
       ],
       doneMsg: 'Fresh posters everywhere. The community is informed!',
     };
@@ -205,48 +212,46 @@ const TASKS = {
       onStart(t) { t.visitor = spawnVisitor(v); return !!t.visitor; },
       onEnd(t) { S.npcs = S.npcs.filter((n) => n !== t.visitor); },
       steps: [
-        { at: 'visitor', hint: `Greet ${v} at the entrance`, say: `${v}: Hi! I'm here for the coworking thing?`, fx: (t) => startFollow(t) },
+        { at: 'visitor', hint: `Welcome ${v} at the entrance`, say: `${v}: Hi! I'm here for the coworking thing?`, fx: (t) => startFollow(t) },
         { at: 'meeting', follow: true, hint: 'Pitch in the meeting room', say: 'You explain the vibe: community, coffee, chandelier.' },
-        { at: 'printer', follow: true, hint: 'Show them the printer', say: '"This is the printer. It mostly works."' },
-        { at: 'coffee', follow: true, hint: 'Show them the kitchen', say: '"And the kitchen! Free tea. When we have tea."' },
-        { at: 'entry', follow: true, hint: 'Walk them out', say: `${v} signed up! Welcome, new resident!` },
+        { at: 'printer', follow: true, hint: 'Show them the printer', say: '"And this is the printer. It obeys me."' },
+        { at: 'coffee', follow: true, hint: 'Show them the kitchen', say: '"The kitchen! Free tea, always stocked."' },
+        { at: 'entry', follow: true, hint: 'See them out', say: `${v} signed up! Welcome to the community!` },
       ],
       onDone() { S.stats.signed++; },
     };
   },
   brunch() {
     return {
-      kind: 'chore', title: 'Monthly community brunch! Set up the big table.', duration: 150,
+      kind: 'chore', title: "It's community brunch day! Time to organise.", duration: 150,
       steps: [
-        { at: 'fridge', give: 'croissants', hint: 'Get croissants from the fridge', say: 'Croissants acquired. Do not eat one.' },
-        { at: 'bigtable', need: 'croissants', hint: 'Put them on the big table', say: 'Croissants on the table.' },
-        { at: 'coffee', give: 'coffee pot', hint: 'Brew coffee', say: 'A whole pot of coffee. Careful.' },
-        { at: 'bigtable', need: 'coffee pot', hint: 'Bring the coffee', say: 'Coffee served.' },
+        { at: 'desk', hint: 'Order from the bakery', say: 'Bakery order placed: 40 croissants. Bold. Correct.' },
+        { at: 'entry', give: 'croissants', hint: 'Meet the bakery delivery', say: 'The bakery delivery is here!' },
+        { at: 'bigtable', need: 'croissants', hint: 'Set up the brunch table', say: 'You style the brunch table. It looks like a magazine.' },
       ],
-      doneMsg: 'Brunch is served! Residents swarm the table.',
+      doneMsg: 'Brunch is open! The whole community shows up.',
     };
   },
   cinema() {
     return {
-      kind: 'chore', title: 'Cinema night tonight! Set up the couch corner.', duration: 150,
+      kind: 'chore', title: 'Cinema night is tonight! Time to set it up.', duration: 150,
       steps: [
-        { at: 'storage', give: 'projector', hint: 'Get the projector from storage', say: 'Found the projector behind the mop.' },
-        { at: 'couch', need: 'projector', hint: 'Set it up by the couch', say: 'Projector set up. It shows a blue screen.' },
-        { at: 'cupboard', give: 'popcorn', hint: 'Grab popcorn from the kitchen', say: 'Popcorn!' },
-        { at: 'couch', need: 'popcorn', hint: 'Bring the popcorn', say: 'Snacks ready.' },
+        { at: 'storage', give: 'projector', hint: 'Get the projector from storage', say: 'Projector found.' },
+        { at: 'couch', need: 'projector', hint: 'Set up the couch corner', say: 'Projector set up. Picture: perfect.' },
+        { at: 'desk', hint: 'Announce it in the community chat', say: 'Announced: Cinema night, 19:00. Fourteen 🍿 reactions.' },
       ],
-      doneMsg: 'Cinema night is ready. Someone already picked a 3-hour film.',
+      doneMsg: 'Cinema night is ready. The community is thrilled.',
     };
   },
 
-  // ---------- emergencies ----------
+  // ---------- emergencies: Maike saves the day ----------
   printerEm() {
     const n = pickResident();
     return {
       kind: 'emergency', title: `${n} can't operate the printer. It's an emergency printing situation!`, duration: 60,
       steps: [
-        { at: 'printer', give: 'printout', hint: 'Fix the printer', say: 'You pressed the big green button. It printed.' },
-        { at: 'npc:' + n, need: 'printout', hint: `Bring the printout to ${n}`, say: `${n}: You're a wizard, Maike.` },
+        { at: 'printer', hint: 'Rescue the printer', say: 'Panel C, one heroic paper jam removed. The printer purrs.' },
+        { at: 'npc:' + n, hint: `Teach ${n} the trick`, say: `You teach ${n} the secret printer trick. ${n} is now a printer whisperer.` },
       ],
     };
   },
@@ -255,47 +260,48 @@ const TASKS = {
     return {
       kind: 'emergency', title: 'We ran out of black tea and now Michael is panicking!', duration: 80,
       steps: [
-        { at: 'storage', give: 'black tea', hint: 'Find tea in the storage', say: 'Found the emergency tea reserve.' },
-        { at: 'cupboard', need: 'black tea', hint: 'Restock the kitchen cupboard', say: 'Tea restocked.' },
-        { at: 'npc:Michael', hint: 'Tell Michael', say: 'Michael: Oh thank god. *sips aggressively*' },
+        { at: 'storage', give: 'black tea', hint: 'Raid your secret tea reserve', say: 'Your secret tea reserve. You planned for exactly this.' },
+        { at: 'cupboard', need: 'black tea', hint: 'Restock the kitchen', say: 'Tea supply restored. Crisis over.' },
       ],
+      doneMsg: 'Michael: THE TEA IS BACK. Maike, you are a legend.',
     };
   },
   fork() {
     return {
-      kind: 'emergency', title: 'Peter accidentally put a fork in the socket. Every light bulb is dead!', duration: 95,
+      kind: 'emergency', title: 'Peter accidentally put a fork in the socket. All the lights are out!', duration: 95,
       onStart() { S.darkness++; return true; },
       onEnd() { S.darkness--; },
       steps: [
-        { at: 'storage', give: 'light bulbs', hint: 'Get light bulbs from storage', say: 'Grabbed a box of light bulbs.' },
-        { any: ['lamp1', 'lamp2', 'lamp3', 'lamp4'], need: 'light bulbs', hint: 'Replace every bulb', say: 'Click. Light!' },
+        { at: 'storage', give: 'light bulbs', hint: 'Fix the fuse box, grab bulbs', say: 'Fuse box reset like a pro. Fresh bulbs in hand.' },
+        { any: ['lamp1', 'lamp2', 'lamp3', 'lamp4'], need: 'light bulbs', hint: 'Bring back the light', say: 'Click. Light!' },
       ],
-      doneMsg: 'Let there be light. Peter promises never again.',
+      doneMsg: 'Let there be light! Peter promises never again.',
     };
   },
   wifi() {
     const n = pickResident();
     return {
       kind: 'emergency', title: `The Wi-Fi is down. ${n} is refreshing every 3 seconds.`, duration: 45,
-      steps: [{ at: 'router', hint: 'Reboot the router', say: 'Turned it off and on again. Classic.' }],
+      steps: [{ at: 'router', hint: 'Rescue the Wi-Fi', say: 'You whisper to the router. It comes back online.' }],
     };
   },
   wc() {
     return {
-      kind: 'emergency', title: 'The W.C. is clogged. Nobody admits anything.', duration: 70,
+      kind: 'emergency', title: 'The W.C. is flooding! Residents are being very brave about it.', duration: 90,
       steps: [
-        { at: 'storage', give: 'plunger', hint: 'Get the plunger', say: 'You hold the plunger like a sword.' },
-        { at: 'wc', need: 'plunger', hint: 'Unclog the W.C.', say: 'Plunged. A hero no one will thank.' },
+        { at: 'desk', give: 'out-of-order sign', hint: 'Call the plumber from your desk', say: 'Plumber called. You grab your official OUT OF ORDER sign.' },
+        { at: 'wc', need: 'out-of-order sign', hint: 'Close off the W.C.', say: 'Sign up. Crisis contained.' },
+        { at: 'entry', hint: 'Let the plumber in', say: 'The plumber arrives: "You did everything right."' },
       ],
     };
   },
-  plant() {
+  charger() {
     if (!residentAvailable('Juan-Claude')) return null;
     return {
-      kind: 'emergency', title: "Juan-Claude's desk plant looks... dead?", duration: 70,
+      kind: 'emergency', title: "Juan-Claude's investor call starts in 5 minutes and his laptop is at 2%!", duration: 70,
       steps: [
-        { at: 'sink', give: 'water', hint: 'Fill a glass at the sink', say: 'A glass of water.' },
-        { at: 'npc:Juan-Claude', need: 'water', hint: 'Water the plant', say: "Juan-Claude: It's alive! IT'S ALIVE!" },
+        { at: 'storage', give: 'spare charger', hint: 'Check the lost & found', say: 'The lost & found you organised has exactly the right charger.' },
+        { at: 'npc:Juan-Claude', need: 'spare charger', hint: 'Rescue Juan-Claude', say: 'Juan-Claude: You just saved my startup.' },
       ],
     };
   },
@@ -311,39 +317,52 @@ const TASKS = {
   meeting() {
     return {
       kind: 'emergency', title: 'Charlotte and Frank both booked the meeting room. Same time!', duration: 55,
-      steps: [{ at: 'meeting', hint: 'Sort out the meeting room', say: 'Diplomacy! Frank gets the couch.' }],
+      steps: [{ at: 'meeting', hint: 'Sort out the booking', say: 'Diplomacy! Charlotte gets the room, Frank gets the couch. Both happy.' }],
     };
   },
   dishwasher() {
     return {
-      kind: 'emergency', title: 'The dishwasher is beeping. Nobody knows why.', duration: 55,
-      steps: [{ at: 'dishwasher', hint: 'Make it stop', say: 'You pressed every button. Silence.' }],
+      kind: 'emergency', title: 'The dishwasher is flooding the kitchen! Residents are standing on chairs.', duration: 70,
+      steps: [
+        { at: 'dishwasher', hint: 'Shut off the water', say: 'You find the secret valve. The flood stops. Applause.' },
+        { at: 'desk', hint: 'Book the repair service', say: 'Repair booked for tomorrow morning. Disaster averted.' },
+      ],
     };
   },
-  descale() {
+  coffee() {
     return {
-      kind: 'emergency', title: "The coffee machine says DESCALE. Nina hasn't had coffee yet.", duration: 75,
-      steps: [
-        { at: 'storage', give: 'descaler', hint: 'Get descaler from storage', say: 'Descaler. Smells like science.' },
-        { at: 'coffee', need: 'descaler', hint: 'Descale the coffee machine', say: 'Descaled. Nina can feel her face again.' },
-      ],
+      kind: 'emergency', title: "The coffee machine is broken. Nina hasn't had coffee yet. Everyone is scared.", duration: 55,
+      steps: [{ at: 'coffee', hint: 'Work your coffee machine magic', say: 'You do the legendary three-button reset. Only you know it.' }],
+      doneMsg: 'Nina: I can see colours again. Thank you, Maike!',
     };
   },
   fridge() {
     return {
-      kind: 'emergency', title: 'Something in the fridge is... moving.', duration: 50,
-      steps: [{ at: 'fridge', hint: 'Investigate the fridge', say: 'A yoghurt from 2025. You bravely bin it.' }],
+      kind: 'emergency', title: 'Something in the fridge is... moving. Residents are scared.', duration: 65,
+      steps: [
+        { at: 'printer', give: 'amnesty notice', hint: 'Print a Fridge Amnesty notice', say: 'Printed: FRIDGE AMNESTY. Unclaimed food goes on Friday.' },
+        { at: 'fridge', need: 'amnesty notice', hint: 'Put it on the fridge', say: 'Notice up. Order is restored. The yoghurt has been warned.' },
+      ],
     };
   },
-  gabriele() {
-    if (!residentAvailable('Gabriele')) return null;
+  speaker() {
+    if (!residentAvailable('Frank')) return null;
     return {
-      kind: 'emergency', title: 'Gabriele wants feedback on a "totally unrelated" video game.', duration: 60,
-      steps: [{ at: 'npc:Gabriele', hint: 'Talk to Gabriele', say: 'Gabriele: So... do you like it? Be honest.' }],
+      kind: 'emergency', title: 'Frank is taking a call on speakerphone in the quiet zone.', duration: 50,
+      steps: [{ at: 'npc:Frank', hint: 'Restore the peace', say: 'One look from you and Frank tiptoes to the phone booth. Peace returns.' }],
+    };
+  },
+  parcels() {
+    return {
+      kind: 'emergency', title: 'A courier is at the door with six parcels for "someone in the building".', duration: 60,
+      steps: [
+        { at: 'entry', give: 'parcels', hint: 'Meet the courier', say: 'Six parcels, zero names. A mystery.' },
+        { at: 'desk', need: 'parcels', hint: 'Solve the parcel mystery', say: 'Sherlock-level detective work: every parcel matched to its owner.' },
+      ],
     };
   },
 };
-const EMERGENCIES = ['printerEm', 'tea', 'fork', 'wifi', 'wc', 'plant', 'locked', 'meeting', 'dishwasher', 'descale', 'fridge', 'gabriele'];
+const EMERGENCIES = ['printerEm', 'tea', 'fork', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'speaker', 'parcels'];
 
 function spawnTask(key) {
   if (S.tasks.length >= CFG.MAX_TASKS) return false;
@@ -374,7 +393,8 @@ function endTask(task, ok) {
     S.stats.done++;
     if (task.kind === 'emergency') S.stats.emergencies++;
     if (task.onDone) task.onDone(task);
-    toast('✔ ' + (task.doneMsg || 'Sorted!'), 2200);
+    toast(task.doneMsg || 'Sorted! Another day saved.', 2200);
+    burst(task.color);
   } else {
     S.mood -= CFG.FAIL_HIT;
     S.stats.failed++;
@@ -457,10 +477,11 @@ function interact(hit) {
     if (step.fx) step.fx(task, hit.key);
     if (step.any) {
       task.remaining = task.remaining.filter((k) => k !== hit.key);
-      if (task.remaining.length) { toast(`${step.say} (${task.total - task.remaining.length}/${task.total})`, 1500); continue; }
+      if (task.remaining.length) { toast(`${step.say} (${task.total - task.remaining.length}/${task.total})`, 1500); sparkle(); continue; }
     }
     if (step.need) takeItem(step.need, task);
     toast(step.say, 2000);
+    sparkle();
     task.i++;
     if (task.i >= task.steps.length) endTask(task, true);
     else initStep(task);
@@ -470,6 +491,11 @@ function interact(hit) {
     const n = hit.npc;
     if (n.kind === 'visitor') toast(`${n.name}: Just looking around!`);
     else toast(`${n.name}: ${pick(SPECIAL_LINES[n.name] || RESIDENT_LINES)}`);
+  } else if (hit.key === 'coats' && ++S.coatTries >= 3) {
+    // Hidden Secret Santa note. Never names the giver.
+    S.foundNote = true; S.coatTries = 0;
+    toast(SECRET_SANTA_NOTE, 6000, 'gift');
+    burst('#ff8fb1');
   } else {
     const sp = SPOTS[hit.key];
     if (sp) toast(pick(sp.flavor));
@@ -599,12 +625,13 @@ function toast(msg, ms = 1800, who) {
 function portraitFor(who) {
   if (who === 'Maike') return MAIKE.portrait;
   if (who === 'phone') return PHONE_PORTRAIT;
+  if (who === 'gift') return GIFT_PORTRAIT;
   const n = S.npcs.find((n) => n.name === who);
   return n ? npcSprites(n.kind + ':' + n.name, n.look, n.color).portrait : PHONE_PORTRAIT;
 }
 function showDialog(item) {
   S.toastCur = item; S.toastChars = 0; S.toastT = item.ms;
-  dnameEl.textContent = item.who === 'phone' ? 'New task!' : item.who;
+  dnameEl.textContent = item.who === 'phone' ? 'New task!' : item.who === 'gift' ? 'A secret note' : item.who;
   dtextEl.textContent = '';
   portraitCtx.clearRect(0, 0, 32, 32);
   portraitCtx.drawImage(portraitFor(item.who), 0, 0);
@@ -669,33 +696,40 @@ function render(now) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
   ctx.save(); ctx.translate(-camX, -camY);
 
-  // tiles
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // static tiles (pre-drawn once per floor) + live bits
+  ctx.drawImage(floorLayer(S.floor), 0, 0);
   for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) {
     const L = legendAt(S.floor, x, y);
-    ctx.fillStyle = L.color; ctx.fillRect(x * T, y * T, T, T);
-    if (L.solid && L.color !== '#000') { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x * T, y * T + T - 2, T, 2); }
-    if (L.poster) {
-      const st = S.posterState[L.spot];
-      if (st !== 'none') { ctx.fillStyle = st === 'new' ? '#ffeb3b' : '#b8ad8a'; ctx.fillRect(x * T + 3, y * T + 2, T - 6, T - 4); }
-    }
-    if (L.lamp) { ctx.fillStyle = S.darkness ? '#333' : '#fff59d'; ctx.beginPath(); ctx.arc(x * T + T / 2, y * T + T / 2, 4, 0, 7); ctx.fill(); }
-    if (L.code) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.font = 'bold 6px monospace'; ctx.fillText(L.code, x * T + T / 2, y * T + T / 2 + 1); }
+    if (L.poster) drawPoster(ctx, x * T, y * T, L.spot, S.posterState[L.spot]);
+    else if (L.lamp) drawLamp(ctx, x * T, y * T, !S.darkness, now);
+    else if (L.spot === 'router') { const on = !S.tasks.some((t) => t.key === 'wifi'); ctx.fillStyle = on ? (Math.floor(now / 300) % 2 ? '#7dff8f' : '#3fbf55') : (Math.floor(now / 150) % 2 ? '#ff4d5e' : '#7a1f2a'); ctx.fillRect(x * T + 6, y * T + 6, 2, 1); ctx.fillRect(x * T + 9, y * T + 6, 1, 1); }
   }
 
-  // npcs
+  // characters, sorted by y so they overlap nicely. Gentle idle bounce = cuteness.
+  const people = [];
   for (const n of S.npcs) {
     if (n.hidden || n.floor !== S.floor) continue;
-    let x = n.x * T, y = n.y * T;
-    if (S.follower && S.follower.npc === n) { x = (S.follower.fx + (n.x - S.follower.fx) * p.t) * T; y = (S.follower.fy + (n.y - S.follower.fy) * p.t) * T; }
-    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 3, y + 14, 10, 2);
-    ctx.drawImage(npcSprites(n.kind + ':' + n.name, n.look, n.color).sprite, Math.round(x), Math.round(y) - 1);
+    let x = n.x * T, y = n.y * T, moving = false;
+    if (S.follower && S.follower.npc === n) { x = (S.follower.fx + (n.x - S.follower.fx) * p.t) * T; y = (S.follower.fy + (n.y - S.follower.fy) * p.t) * T; moving = p.t < 1; }
+    const bob = moving ? 0 : (Math.floor(now / 500 + n.look * 0.37) % 2);
+    people.push({ y, draw: () => { shadow(x, y); ctx.drawImage(npcSprites(n.kind + ':' + n.name, n.look, n.color).sprite, Math.round(x), Math.round(y) - 1 - bob); } });
   }
-
-  // Maike: 4 directions, walk cycle idle/a/idle/b alternating per step
   const frame = p.t < 1 ? (S.steps % 2 ? 1 : 3) : 0;
-  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(px + 3, py + 14, 10, 2);
-  ctx.drawImage(MAIKE[p.dir][frame], Math.round(px), Math.round(py) - 1);
+  const mbob = p.t < 1 ? 0 : Math.floor(now / 450) % 2;
+  people.push({ y: py, draw: () => { shadow(px, py); ctx.drawImage(MAIKE[p.dir][frame], Math.round(px), Math.round(py) - 1 - mbob); } });
+  people.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
+
+  // the chandelier hangs above everyone on the ground floor
+  if (S.floor === 0) drawChandelier(ctx, 16 * T + 8, 6 * T + 4, now, !S.darkness);
+
+  // sparkles and hearts
+  for (const pt of S.particles) {
+    const a = Math.max(0, pt.life / pt.max);
+    ctx.globalAlpha = a;
+    if (pt.heart) { const hx = Math.round(pt.x), hy = Math.round(pt.y); ctx.fillStyle = pt.color; ctx.fillRect(hx, hy, 2, 2); ctx.fillRect(hx + 3, hy, 2, 2); ctx.fillRect(hx - 1, hy + 1, 7, 2); ctx.fillRect(hx, hy + 3, 5, 1); ctx.fillRect(hx + 1, hy + 4, 3, 1); ctx.fillRect(hx + 2, hy + 5, 1, 1); }
+    else { ctx.fillStyle = pt.color; ctx.fillRect(Math.round(pt.x), Math.round(pt.y) - 1, 1, 3); ctx.fillRect(Math.round(pt.x) - 1, Math.round(pt.y), 3, 1); }
+    ctx.globalAlpha = 1;
+  }
 
   ctx.restore();
 
@@ -735,11 +769,34 @@ function render(now) {
   if (S.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${S.fade})`; ctx.fillRect(0, 0, VW, VH); }
 }
 
+function shadow(x, y) { ctx.fillStyle = 'rgba(70,45,60,.25)'; ctx.fillRect(Math.round(x) + 4, Math.round(y) + 14, 8, 2); ctx.fillRect(Math.round(x) + 3, Math.round(y) + 15, 10, 1); }
+
+// Particles: hearts burst when a task is done, sparkles on every successful step
+function burst(color) {
+  const cx = S.p.x * CFG.TILE + 6, cy = S.p.y * CFG.TILE;
+  for (let i = 0; i < 10; i++) {
+    const ang = (i / 10) * Math.PI * 2;
+    S.particles.push({ x: cx, y: cy, vx: Math.cos(ang) * 28, vy: Math.sin(ang) * 22 - 25, life: 1.1, max: 1.1, heart: i % 2 === 0, color: i % 2 ? '#fff6b0' : ['#ff7fa8', '#ff9fb8', color][i % 3] });
+  }
+}
+function sparkle() {
+  const cx = S.p.x * CFG.TILE + 8, cy = S.p.y * CFG.TILE + 2;
+  for (let i = 0; i < 4; i++) S.particles.push({ x: cx + rand(-6, 6), y: cy + rand(-4, 2), vx: rand(-8, 8), vy: rand(-26, -12), life: 0.6, max: 0.6, heart: false, color: '#fff6b0' });
+}
+function updateParticles(dt) {
+  for (const pt of S.particles) { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 30 * dt; pt.life -= dt; }
+  S.particles = S.particles.filter((pt) => pt.life > 0);
+}
+
 function drawMarker(x, y, color) {
-  ctx.fillStyle = '#111';
-  ctx.beginPath(); ctx.moveTo(x + 3, y); ctx.lineTo(x + 13, y); ctx.lineTo(x + 8, y + 7); ctx.closePath(); ctx.fill();
+  x = Math.round(x); y = Math.round(y);
+  ctx.fillStyle = '#4a3a45';
+  ctx.fillRect(x + 4, y - 3, 9, 9); ctx.fillRect(x + 3, y - 2, 11, 7); ctx.fillRect(x + 7, y + 6, 3, 2);
+  ctx.fillStyle = '#fbf8ef';
+  ctx.fillRect(x + 5, y - 2, 7, 7); ctx.fillRect(x + 4, y - 1, 9, 5); ctx.fillRect(x + 8, y + 5, 1, 2);
   ctx.fillStyle = color;
-  ctx.beginPath(); ctx.moveTo(x + 4.5, y + 1); ctx.lineTo(x + 11.5, y + 1); ctx.lineTo(x + 8, y + 5.5); ctx.closePath(); ctx.fill();
+  ctx.fillRect(x + 8, y - 1, 1, 3); ctx.fillRect(x + 8, y + 3, 1, 1);
+  ctx.fillRect(x + 7, y - 1, 1, 3);
 }
 
 // ===================== HUD =====================
@@ -750,8 +807,8 @@ function fmtTime(min) { const h = CFG.DAY_START + Math.floor(min / 60), m = Math
 function renderHud() {
   elClock.textContent = fmtTime(S.min);
   elMood.style.width = Math.max(0, S.mood) + '%';
-  elMood.style.background = S.mood > 60 ? '#6c6' : S.mood > 30 ? '#eb3' : '#e44';
-  elHands.textContent = 'Hands: ' + (S.hands.length ? S.hands.map((h) => '[' + h.name + ']').join(' ') : '(empty)');
+  elMood.style.background = S.mood > 60 ? '#9fe0c0' : S.mood > 30 ? '#ffe08a' : '#ff6f8e';
+  elHands.textContent = 'Carrying: ' + (S.hands.length ? S.hands.map((h) => h.name).join(' + ') : 'nothing');
   const html = S.tasks.map((t) => {
     const step = t.steps[t.i];
     let hint = step.hint;
@@ -761,8 +818,8 @@ function renderHud() {
       hint += ' → ' + targetLabel(step.at, t) + (pos && pos.f !== S.floor ? (pos.f === 1 ? ' (upstairs)' : ' (downstairs)') : '');
     }
     const pct = Math.max(0, t.t / t.duration * 100);
-    return `<div class="task ${t.kind === 'emergency' ? 'em' : ''}" style="border-color:${t.color}"><div class="t">${t.title}</div><div class="h">${hint}</div><div class="bar"><div style="width:${pct.toFixed(0)}%;background:${pct < 25 ? '#e44' : t.color}"></div></div></div>`;
-  }).join('') || '<div class="task" style="border-color:#555"><div class="h">All quiet... for now.</div></div>';
+    return `<div class="task ${t.kind === 'emergency' ? 'em' : ''}" style="border-color:${t.color}"><div class="t">${t.title}</div><div class="h">${hint}</div><div class="bar"><div style="width:${pct.toFixed(0)}%;background:${pct < 25 ? '#ff6f8e' : t.color}"></div></div></div>`;
+  }).join('') || '<div class="task" style="border-color:#555"><div class="h">All calm... for now. ☕</div></div>';
   if (html !== lastTaskHtml) { elTasks.innerHTML = html; lastTaskHtml = html; }
 }
 
@@ -778,9 +835,10 @@ function endGame(won) {
   document.getElementById('endTitle').textContent = won ? `18:00 — ${title}!` : title;
   document.getElementById('endText').textContent = won
     ? 'Maike saved the day. The residents will never know how close it was.'
-    : `It's only ${fmtTime(S.min)}, but Maike has been sent home to recover. Peter is already looking for a fork.`;
+    : `It's only ${fmtTime(S.min)} and even heroes need a break. Without Maike, the office instantly falls apart. Peter is already looking for a fork.`;
   document.getElementById('endStats').innerHTML =
-    `Tasks done: ${st.done} · Emergencies fixed: ${st.emergencies}<br>New residents signed: ${st.signed} · Tasks dropped: ${st.failed}<br>Final mood: ${Math.round(S.mood)}%`;
+    `Tasks done: ${st.done} · Emergencies fixed: ${st.emergencies}<br>New residents signed: ${st.signed} · Tasks dropped: ${st.failed}<br>Final mood: ${Math.round(S.mood)}%` +
+    `<br><br>🎁 A Secret Santa gift.${S.foundNote ? ' You found the note! ♥' : ' Psst... something is hidden in the coat rack.'}`;
   document.getElementById('endScreen').classList.remove('hidden');
 }
 
@@ -799,6 +857,7 @@ document.addEventListener('visibilitychange', () => { if (S) S.paused = document
 
 S = newState();
 resize();
+document.querySelectorAll('.portraitBig').forEach((cv) => cv.getContext('2d').drawImage(MAIKE.portrait, 0, 0));
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
@@ -806,6 +865,7 @@ function frame(now) {
   update(dt, now);
   if (S.fade > 0) S.fade = Math.max(0, S.fade - dt * 4);
   updateToast(dt);
+  if (S.running && !S.paused) updateParticles(dt);
   render(now);
   renderHud();
   requestAnimationFrame(frame);

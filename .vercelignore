@@ -1,0 +1,9 @@
+# Only the game itself goes online: index.html, game.js, sprites.js, tiles.js
+*.blend
+*.blend1
+*.jpg
+*.jpeg
+*.png
+tools/
+DESIGN.md
+.claude/

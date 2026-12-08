@@ -1,0 +1,290 @@
+'use strict';
+// Cute procedural office tiles (16x16). The static parts of each floor are drawn once
+// into a layer canvas; posters, lamps, the router LED and the chandelier are drawn live.
+// Colours are taken from the office photos: concrete floor, ochre plaster wall,
+// mustard armchairs, green couch, persian rug, warm wood tables, big window.
+
+const C = {
+  floor: '#cfc8bd', floorDot: '#c2bbaf', floorHi: '#d9d3c9',
+  wood: '#e3b98a', woodLine: '#cf9f6e', woodHi: '#edcb9f',
+  carpet: '#a9b8d6', carpetDot: '#9babcb',
+  wallFace: '#e6c56f', wallFaceDk: '#d4ae55', wallBase: '#9b7a52', wallTop: '#5e4d57', wallTopHi: '#77656e',
+  glass: '#bfe6f5', glassHi: '#e9f8ff', frame: '#f4f1ea', frameDk: '#8a98a8',
+  outline: '#4a3a45', shadow: 'rgba(70,45,60,.22)',
+  tableWood: '#c98b5a', tableWoodDk: '#a86d42', tableWoodHi: '#dda577',
+  bigWood: '#e8c48e', bigWoodDk: '#c99f66', bigWoodHi: '#f3d7aa',
+  deskWood: '#8e4f3a', deskWoodDk: '#6e3a2a', deskWoodHi: '#a8644c',
+  dark: '#4d4650', darkHi: '#6a6270',
+  green: '#6fb07a', greenDk: '#4f8f5c', greenHi: '#8fc999',
+  mustard: '#efc94c', mustardDk: '#cfa52e', mustardHi: '#f8de7e',
+  rug: '#b4505a', rugDk: '#8e3a45', rugHi: '#e3a56a',
+  white: '#fbfaf6', grey: '#c9ccd2', greyDk: '#9aa0aa',
+  leaf: '#6dbb72', leafDk: '#4c9a58', leafHi: '#98d98f', pot: '#d98a5f', potDk: '#b56c45',
+  purple: '#a493c2', purpleDk: '#7f6fa0',
+  laptop: '#5b5f6b', screen: '#9fd8ef', mug: '#fbfaf6', coffee: '#7a4b35',
+};
+
+const hash = (x, y, k = 0) => (((x * 73856093) ^ (y * 19349663) ^ (k * 83492791)) >>> 0);
+function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+
+// Which chars count as "wall" for wall-face logic
+const WALLISH = new Set(['#', ' ', '1', '2', '3', '4', 'A']);
+
+function floorKind(f, ch) {
+  if (ch === 'm' || ch === 'd' || ch === 'X') return 'carpet';
+  if (f === 1) return 'wood';
+  return 'concrete';
+}
+
+function drawFloor(c, ox, oy, kind, x, y) {
+  if (kind === 'wood') {
+    R(c, ox, oy, 16, 16, C.wood);
+    const off = (y % 2) * 8;
+    R(c, ox, oy + 7, 16, 1, C.woodLine); R(c, ox, oy + 15, 16, 1, C.woodLine);
+    R(c, ox + ((off + 4) % 16), oy, 1, 7, C.woodLine); R(c, ox + ((off + 12) % 16), oy + 8, 1, 7, C.woodLine);
+    R(c, ox, oy, 16, 1, C.woodHi);
+  } else if (kind === 'carpet') {
+    R(c, ox, oy, 16, 16, C.carpet);
+    for (let i = 0; i < 4; i++) R(c, ox + 2 + i * 4, oy + 2 + (i % 2) * 6, 1, 1, C.carpetDot), R(c, ox + 4 + i * 4, oy + 10 - (i % 2) * 4, 1, 1, C.carpetDot);
+  } else {
+    R(c, ox, oy, 16, 16, C.floor);
+    const h = hash(x, y);
+    for (let i = 0; i < 5; i++) R(c, ox + ((h >> (i * 3)) & 15), oy + ((h >> (i * 3 + 7)) & 15), 1, 1, i % 2 ? C.floorDot : C.floorHi);
+    if ((x + y) % 4 === 0) R(c, ox, oy, 16, 1, C.floorDot); // soft slab seams
+  }
+}
+
+// A rounded, outlined block that merges with same-type neighbours (tables, couches...)
+function block(c, ox, oy, nb, fill, dk, hi, inset = 1) {
+  const l = nb.w ? 0 : inset, r = nb.e ? 16 : 16 - inset, t = nb.n ? 0 : inset, b = nb.s ? 16 : 13;
+  if (!nb.s) R(c, ox + l + 1, oy + 13, r - l - 1, 3, C.shadow);
+  R(c, ox + l, oy + t, r - l, b - t, C.outline);
+  const il = l + (nb.w ? 0 : 1), ir = r - (nb.e ? 0 : 1), it = t + (nb.n ? 0 : 1), ib = b - (nb.s ? 0 : 1);
+  R(c, ox + il, oy + it, ir - il, ib - it, fill);
+  if (!nb.s) R(c, ox + il, oy + ib - 2, ir - il, 2, dk);         // front edge
+  if (!nb.n) R(c, ox + il, oy + it, ir - il, 1, hi);             // top highlight
+  // round the corners
+  if (!nb.n && !nb.w) R(c, ox + l, oy + t, 1, 1, 'rgba(0,0,0,0)'), c.clearRect(ox + l, oy + t, 1, 1);
+}
+
+function neighbours(f, x, y, chars) {
+  const is = (dx, dy) => chars.includes(tileAt(f, x + dx, y + dy));
+  return { n: is(0, -1), s: is(0, 1), w: is(-1, 0), e: is(1, 0) };
+}
+
+function drawRug(c, f, x, y, ox, oy) {
+  const n = neighbours(f, x, y, ['r', 'Y', 'C']);
+  R(c, ox, oy, 16, 16, C.rug);
+  if (!n.n) R(c, ox, oy, 16, 2, C.rugHi); if (!n.s) R(c, ox, oy + 14, 16, 2, C.rugHi);
+  if (!n.w) R(c, ox, oy, 2, 16, C.rugHi); if (!n.e && tileAt(f, x + 1, y) !== 'W') R(c, ox + 14, oy, 2, 16, C.rugHi);
+  R(c, ox + 6, oy + 6, 4, 4, C.rugDk); R(c, ox + 7, oy + 4, 2, 8, C.rugDk); R(c, ox + 4, oy + 7, 8, 2, C.rugDk);
+  R(c, ox + 7, oy + 7, 2, 2, C.rugHi);
+}
+
+function drawWall(c, ox, oy, f, x, y) {
+  const below = tileAt(f, x, y + 1);
+  const faceVisible = !WALLISH.has(below) && below !== 'W' && below !== 'M';
+  if (faceVisible) {
+    R(c, ox, oy, 16, 16, C.wallFace);
+    const h = hash(x, y, 2);
+    for (let i = 0; i < 3; i++) R(c, ox + ((h >> (i * 4)) & 15), oy + 2 + i * 4, 3, 1, C.wallFaceDk); // plaster texture
+    R(c, ox, oy, 16, 2, C.wallTop);
+    R(c, ox, oy + 13, 16, 3, C.wallBase);
+    R(c, ox, oy + 13, 16, 1, C.outline);
+  } else {
+    R(c, ox, oy, 16, 16, C.wallTop);
+    // light edges where the wall meets the room
+    const fl = (dx, dy) => { const t = tileAt(f, x + dx, y + dy); return !WALLISH.has(t) && t !== ' '; };
+    if (fl(1, 0)) R(c, ox + 14, oy, 2, 16, C.wallTopHi);
+    if (fl(-1, 0)) R(c, ox, oy, 2, 16, C.wallTopHi);
+    if (fl(0, 1)) R(c, ox, oy + 14, 16, 2, C.wallTopHi);
+  }
+}
+
+function drawTile(c, f, x, y) {
+  const ch = tileAt(f, x, y), ox = x * 16, oy = y * 16;
+  if (ch === ' ') { R(c, ox, oy, 16, 16, '#2a2433'); return; }
+  if (WALLISH.has(ch)) {
+    drawWall(c, ox, oy, f, x, y);
+    if (ch === 'A') { // the big blue painting from the photos
+      const nb = neighbours(f, x, y, ['A']);
+      R(c, ox + (nb.w ? 0 : 2), oy + 3, 16 - (nb.w ? 0 : 2) - (nb.e ? 0 : 2), 9, C.outline);
+      R(c, ox + (nb.w ? 0 : 3), oy + 4, 16 - (nb.w ? 0 : 3) - (nb.e ? 0 : 3), 7, '#7fa6c9');
+      for (let i = 0; i < 6; i++) R(c, ox + 3 + ((hash(x, i) >> 3) % 10), oy + 5 + (i % 5), 3, 1, i % 2 ? '#a9c6e0' : '#6a92b8');
+    }
+    return;
+  }
+  drawFloor(c, ox, oy, floorKind(f, ch), x, y);
+  if (ch === 'Y' || ch === 'C') drawRug(c, f, x, y, ox, oy); // the armchairs and couch sit on the rug
+  const nb = (chars) => neighbours(f, x, y, chars);
+  switch (ch) {
+    case 'r': drawRug(c, f, x, y, ox, oy); break;
+    case 'W': { // big window, street outside
+      R(c, ox, oy, 16, 16, C.frame);
+      R(c, ox + 2, oy + 1, 12, 14, C.glass);
+      R(c, ox + 4, oy + 3, 2, 6, C.glassHi); R(c, ox + 6, oy + 2, 1, 3, C.glassHi);
+      R(c, ox, oy + 15, 16, 1, C.frameDk); R(c, ox + 1, oy, 1, 16, C.frameDk);
+      break;
+    }
+    case 'E': { // glass entrance door
+      R(c, ox, oy, 16, 16, '#e4d38a');
+      R(c, ox + 2, oy + 1, 12, 14, C.glass);
+      R(c, ox + 4, oy + 3, 2, 5, C.glassHi);
+      R(c, ox + 3, oy + 7, 2, 3, C.outline); // handle
+      R(c, ox + 1, oy, 1, 16, C.outline);
+      break;
+    }
+    case 'M': { // glass partition of the meeting room
+      const n = nb(['M', 'd']);
+      const horiz = n.e || n.w;
+      if (horiz) { R(c, ox, oy + 5, 16, 6, C.frameDk); R(c, ox, oy + 6, 16, 4, C.glass); R(c, ox, oy + 6, 16, 1, C.glassHi); }
+      else { R(c, ox + 5, oy, 6, 16, C.frameDk); R(c, ox + 6, oy, 4, 16, C.glass); R(c, ox + 6, oy, 1, 16, C.glassHi); }
+      break;
+    }
+    case 'd': R(c, ox + 2, oy + 4, 12, 8, '#c9a77a'); R(c, ox + 3, oy + 5, 10, 6, '#d9bb8f'); break; // door mat
+    case 'U': case 'V': { // stairs
+      for (let i = 0; i < 4; i++) { R(c, ox, oy + i * 4, 16, 4, i % 2 ? '#8f7c6c' : '#a8927f'); R(c, ox, oy + i * 4 + 3, 16, 1, '#6e5d50'); }
+      R(c, ox, oy, 2, 16, C.dark); R(c, ox + 14, oy, 2, 16, C.dark);
+      c.fillStyle = C.white; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(ch === 'U' ? '▲' : '▼', ox + 8, oy + 8);
+      break;
+    }
+    case 'T': { // work tables with laptops and mugs
+      block(c, ox, oy, nb(['T']), C.tableWood, C.tableWoodDk, C.tableWoodHi);
+      const h = hash(x, y, 5) % 5;
+      if (h === 0 || h === 3) { R(c, ox + 4, oy + 4, 8, 6, C.outline); R(c, ox + 5, oy + 5, 6, 3, C.screen); R(c, ox + 4, oy + 9, 8, 2, C.laptop); }
+      else if (h === 1) { R(c, ox + 6, oy + 6, 4, 4, C.outline); R(c, ox + 7, oy + 7, 2, 2, C.coffee); R(c, ox + 10, oy + 7, 1, 2, C.outline); }
+      else if (h === 2) { R(c, ox + 4, oy + 5, 6, 5, C.white); R(c, ox + 5, oy + 6, 4, 1, C.greyDk); R(c, ox + 5, oy + 8, 3, 1, C.greyDk); }
+      break;
+    }
+    case 'B': { // the big wooden brunch table
+      block(c, ox, oy, nb(['B']), C.bigWood, C.bigWoodDk, C.bigWoodHi);
+      R(c, ox, oy + 5, 16, 1, C.bigWoodDk);
+      if (hash(x, y, 9) % 3 === 0) { R(c, ox + 5, oy + 7, 6, 2, '#e2513d'); R(c, ox + 6, oy + 7, 1, 2, C.white); } // a power strip
+      break;
+    }
+    case 'D': case 'R': { // reception desk (Maike's)
+      block(c, ox, oy, nb(['D', 'R']), C.deskWood, C.deskWoodDk, C.deskWoodHi);
+      if (ch === 'R') { R(c, ox + 4, oy + 4, 8, 5, C.outline); R(c, ox + 5, oy + 5, 6, 3, C.dark); R(c, ox + 6, oy + 2, 1, 3, C.outline); R(c, ox + 9, oy + 2, 1, 3, C.outline); }
+      else if (x === 19 && y === 4) { R(c, ox + 3, oy + 2, 10, 7, C.outline); R(c, ox + 4, oy + 3, 8, 5, C.screen); R(c, ox + 7, oy + 9, 2, 2, C.outline); }
+      else if (x === 20 && y === 5) { R(c, ox + 4, oy + 5, 3, 3, '#ffd36e'); R(c, ox + 8, oy + 4, 4, 4, '#ff9fb8'); } // sticky notes
+      break;
+    }
+    case 'P': { // printer table + printer
+      block(c, ox, oy, nb(['P']), C.tableWood, C.tableWoodDk, C.tableWoodHi);
+      if (nb(['P']).e) { R(c, ox + 3, oy + 2, 13, 10, C.outline); R(c, ox + 4, oy + 3, 12, 8, C.white); R(c, ox + 6, oy + 5, 10, 2, C.greyDk); R(c, ox + 6, oy + 8, 10, 2, C.grey); }
+      else { R(c, ox, oy + 2, 11, 10, C.outline); R(c, ox, oy + 3, 10, 8, C.white); R(c, ox + 2, oy + 4, 4, 1, '#7fd18b'); R(c, ox + 7, oy + 4, 2, 1, '#e8606d'); R(c, ox, oy + 8, 8, 2, C.grey); }
+      break;
+    }
+    case 'C': { // green couch facing the room (back towards the window)
+      const n = nb(['C']);
+      block(c, ox, oy, n, C.green, C.greenDk, C.greenHi);
+      R(c, ox + 10, oy + (n.n ? 0 : 1), 5, 16 - (n.n ? 0 : 1) - (n.s ? 0 : 3), C.greenDk); // backrest
+      if (n.n) R(c, ox + 1, oy, 9, 1, C.greenDk); // cushion seam
+      break;
+    }
+    case 'Y': { // mustard armchair
+      R(c, ox + 2, oy + 13, 12, 3, C.shadow);
+      R(c, ox + 2, oy + 2, 12, 12, C.outline);
+      R(c, ox + 3, oy + 3, 10, 10, C.mustard);
+      R(c, ox + 10, oy + 3, 3, 10, C.mustardDk);
+      R(c, ox + 4, oy + 4, 5, 1, C.mustardHi);
+      break;
+    }
+    case 'X': block(c, ox, oy, nb(['X']), C.tableWood, C.tableWoodDk, C.tableWoodHi); break;
+    case 's': { // standing desks
+      block(c, ox, oy, nb(['s']), C.dark, '#3a343e', C.darkHi);
+      if (hash(x, y, 3) % 2) { R(c, ox + 4, oy + 3, 8, 6, C.outline); R(c, ox + 5, oy + 4, 6, 4, C.screen); }
+      break;
+    }
+    case 'p': { // big plant
+      R(c, ox + 3, oy + 13, 10, 3, C.shadow);
+      R(c, ox + 5, oy + 9, 6, 6, C.outline); R(c, ox + 6, oy + 10, 4, 4, C.pot); R(c, ox + 6, oy + 13, 4, 1, C.potDk);
+      R(c, ox + 2, oy + 3, 12, 7, C.leafDk); R(c, ox + 4, oy + 1, 8, 9, C.leaf); R(c, ox + 1, oy + 5, 3, 3, C.leaf); R(c, ox + 12, oy + 4, 3, 3, C.leaf);
+      R(c, ox + 5, oy + 2, 2, 2, C.leafHi); R(c, ox + 9, oy + 4, 2, 2, C.leafHi); R(c, ox + 2, oy + 5, 1, 1, C.leafHi);
+      break;
+    }
+    case 'H': { // coat rack
+      R(c, ox + 4, oy + 13, 8, 3, C.shadow);
+      R(c, ox + 7, oy + 2, 2, 12, C.outline);
+      R(c, ox + 3, oy + 3, 4, 8, '#8e7cc3'); R(c, ox + 9, oy + 4, 4, 7, '#4f8f5c'); R(c, ox + 5, oy + 2, 6, 3, '#d65a72');
+      break;
+    }
+    case 'K': { // storage cabinet
+      R(c, ox + 1, oy + 1, 14, 14, C.outline); R(c, ox + 2, oy + 2, 12, 12, C.purple);
+      R(c, ox + 8, oy + 2, 1, 12, C.purpleDk); R(c, ox + 6, oy + 7, 1, 2, C.white); R(c, ox + 10, oy + 7, 1, 2, C.white);
+      R(c, ox + 2, oy + 2, 12, 1, '#c3b5dc');
+      break;
+    }
+    case 'G': { // W.C. door
+      R(c, ox + 2, oy, 12, 15, C.outline); R(c, ox + 3, oy + 1, 10, 14, C.white);
+      R(c, ox + 5, oy + 4, 6, 4, '#7fb3e0'); c.fillStyle = C.white; c.font = 'bold 4px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WC', ox + 8, oy + 6);
+      R(c, ox + 11, oy + 9, 1, 2, C.outline);
+      break;
+    }
+    case 'F': { // fridge
+      R(c, ox + 1, oy, 14, 15, C.outline); R(c, ox + 2, oy + 1, 12, 13, C.white); R(c, ox + 2, oy + 6, 12, 1, C.grey); R(c, ox + 11, oy + 2, 1, 3, C.greyDk); R(c, ox + 11, oy + 8, 1, 4, C.greyDk);
+      if (x % 2) R(c, ox + 4, oy + 9, 3, 3, '#ff9fb8'); // a magnet
+      break;
+    }
+    case 'O': { // coffee machine on the counter
+      R(c, ox, oy + 8, 16, 7, '#b9a48c');
+      R(c, ox + 3, oy + 1, 10, 12, C.outline); R(c, ox + 4, oy + 2, 8, 10, '#6b4a3a'); R(c, ox + 6, oy + 9, 4, 3, C.white); R(c, ox + 10, oy + 3, 1, 1, '#e8606d');
+      break;
+    }
+    case 'S': { // sink
+      R(c, ox, oy + 2, 16, 13, '#b9a48c'); R(c, ox + 2, oy + 4, 12, 8, C.greyDk); R(c, ox + 3, oy + 5, 10, 6, C.grey); R(c, ox + 7, oy + 2, 2, 4, C.outline);
+      break;
+    }
+    case 'Z': { // dishwasher
+      R(c, ox, oy + 1, 16, 14, C.outline); R(c, ox + 1, oy + 2, 14, 12, C.grey); R(c, ox + 1, oy + 2, 14, 3, C.greyDk); R(c, ox + 3, oy + 3, 2, 1, '#7fd18b');
+      break;
+    }
+    case 'Q': { // cupboard
+      R(c, ox, oy + 1, 16, 14, C.outline); R(c, ox + 1, oy + 2, 14, 12, C.tableWood); R(c, ox + 8, oy + 2, 1, 12, C.tableWoodDk); R(c, ox + 6, oy + 7, 1, 2, C.white); R(c, ox + 10, oy + 7, 1, 2, C.white);
+      break;
+    }
+    case 'k': block(c, ox, oy, nb(['k']), C.bigWood, C.bigWoodDk, C.bigWoodHi); break;
+    default: break; // plain floor, lamps (drawn live)
+  }
+}
+
+const FLOOR_LAYERS = [];
+function floorLayer(f) {
+  if (FLOOR_LAYERS[f]) return FLOOR_LAYERS[f];
+  const map = FLOORS[f].map;
+  const cv = document.createElement('canvas');
+  cv.width = map[0].length * 16; cv.height = map.length * 16;
+  const c = cv.getContext('2d');
+  for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) drawTile(c, f, x, y);
+  return (FLOOR_LAYERS[f] = cv);
+}
+
+// ---------- live bits ----------
+const POSTER_COLORS = { poster1: '#ff9fb8', poster2: '#9fe0c0', poster3: '#ffd36e', poster4: '#b9a8ff' };
+function drawPoster(c, ox, oy, spot, state) {
+  if (state === 'none') { R(c, ox + 6, oy + 3, 1, 1, C.outline); R(c, ox + 9, oy + 3, 1, 1, C.outline); return; } // pins left behind
+  R(c, ox + 3, oy + 2, 10, 11, C.outline);
+  if (state === 'old') { R(c, ox + 4, oy + 3, 8, 9, '#d8cfb6'); R(c, ox + 5, oy + 5, 6, 1, '#b0a68c'); R(c, ox + 5, oy + 8, 4, 1, '#b0a68c'); R(c, ox + 10, oy + 10, 2, 2, '#c2b89d'); }
+  else { R(c, ox + 4, oy + 3, 8, 9, POSTER_COLORS[spot]); R(c, ox + 5, oy + 4, 6, 3, C.white); R(c, ox + 7, oy + 8, 2, 2, '#ff5c8a'); R(c, ox + 5, oy + 10, 6, 1, C.outline); }
+}
+function drawLamp(c, ox, oy, lit, now) {
+  if (lit) { c.fillStyle = 'rgba(255,236,160,.35)'; c.beginPath(); c.arc(ox + 8, oy + 8, 9 + Math.sin(now / 400) * 0.6, 0, 7); c.fill(); }
+  R(c, ox + 3, oy + 3, 10, 10, C.outline); R(c, ox + 4, oy + 4, 8, 8, lit ? '#fff2a8' : '#6a6270'); R(c, ox + 5, oy + 5, 3, 2, lit ? C.white : '#857c8a');
+  R(c, ox + 2, oy + 7, 1, 2, C.outline); R(c, ox + 13, oy + 7, 1, 2, C.outline);
+}
+// The famous chandelier, hanging over the ground floor (drawn above characters)
+function drawChandelier(c, cx, cy, now, lit) {
+  const gold = lit ? '#f2c14e' : '#8a7a5a', goldDk = lit ? '#c99a2e' : '#6a5d45';
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(cx, cy + 16, 12, 4, 0, 0, 7); c.fill();
+  if (lit) { c.fillStyle = 'rgba(255,230,150,.22)'; c.beginPath(); c.arc(cx, cy, 20, 0, 7); c.fill(); }
+  R(c, cx - 1, cy - 14, 2, 8, goldDk);                       // chain
+  R(c, cx - 10, cy - 1, 20, 4, goldDk); R(c, cx - 9, cy - 1, 18, 2, gold); // ring
+  R(c, cx - 6, cy - 7, 12, 7, goldDk); R(c, cx - 5, cy - 6, 10, 5, gold);   // body
+  R(c, cx - 3, cy + 3, 6, 4, goldDk); R(c, cx - 2, cy + 7, 4, 3, gold);     // drop
+  for (let i = 0; i < 7; i++) { // crystals + candles that twinkle
+    const x = cx - 9 + i * 3, tw = lit && Math.sin(now / 200 + i * 1.7) > 0.6;
+    R(c, x, cy + 3, 1, 2, lit ? '#dff6ff' : '#9aa0aa');
+    R(c, x, cy - 3, 1, 2, lit ? (tw ? C.white : '#ffe9a8') : '#7a7070');
+  }
+}

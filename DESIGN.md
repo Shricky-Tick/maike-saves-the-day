@@ -25,6 +25,12 @@ Walking onto the stairs switches maps with a quick fade, like doors in classic h
 - Moving: on-screen D-pad, plus a B button to run. Walking into something interacts with it, and the A button does the same.
 - Markers float over the current target of every task, in that task's colour. A marker on the stairs means "it's on the other floor".
 
+## Tone
+Maike is the coordinator and the hero: she organises, fixes, decides and rescues. **She never cleans up after people or serves them.** Every task is framed as her saving the day.
+
+## Secret Santa
+The giver stays anonymous. Gabriele is just one of the residents, with no hints. A hidden note in the coat rack (talk to it 3 times) says Merry Christmas from "your Secret Santa". The end screen hints that something is hidden there.
+
 ## Residents
 The people who work there are **residents** (working nickname: *Bundesallies*).
 Gabriele, Peter, Michael, Amal, Bruno, Charlotte, Ching, Dekel, Frank, Juan-Claude, Nina.
@@ -35,13 +41,13 @@ Gabriele, Peter, Michael, Amal, Bruno, Charlotte, Ching, Dekel, Frank, Juan-Clau
 | Chore chain | visit spots in order or in any order, sometimes carrying items | Posters: take down 3 old ones → print → hang 3 new ones |
 | Escort | a visitor follows you between stops | Tour: greet at the door → pitch in the meeting room → printer → kitchen upstairs → walk them out |
 | Event setup | fetch items and deliver them to the event area | Brunch (croissants and coffee to the big table), Cinema night (projector and popcorn to the couch) |
-| Emergency | short timer, 1–3 steps | printer panic, out of black tea (Michael), fork in the socket (Peter: the lights go out, replace every bulb), Wi-Fi down, clogged W.C., dying plant, locked out (Bruno), double-booked meeting room, beeping dishwasher, coffee machine descale, the fridge is alive, Gabriele wants feedback on a "totally unrelated" game |
+| Emergency | short timer, 1–3 steps | printer rescue (then teach the resident the trick), out of black tea (Michael: restock from her secret reserve), fork in the socket (Peter: reset the fuse box, bring back the light), Wi-Fi down, flooding W.C. (call the plumber, close it off, let them in), laptop at 2% before an investor call (Juan-Claude), locked out (Bruno), double-booked meeting room, dishwasher flood (shut the valve, book the repair), coffee machine reset (Nina), Fridge Amnesty notice, speakerphone in the quiet zone (Frank), mystery parcels |
 
 The big events are scheduled (posters in the morning, brunch before noon, tours spread through the day, cinema setup in the afternoon). Emergencies arrive randomly and get more frequent as the day goes on.
 
 ## Roadmap
 1. ✅ Squares prototype: map, movement, task engine, mood, win/lose, phone controls.
 2. Tune difficulty by playing it (timers, drain, emergency frequency).
-3. Pixel art: ✅ Maike (sprite + portrait), ✅ residents, ✅ portrait dialog box · ⬜ office tiles, UI font.
+3. ✅ Pixel art: Maike (sprite + portrait), residents, portrait dialog box, office tiles from the photos (rug, armchairs, couch, chandelier, painting), sparkles and hearts, pastel UI.
 4. Juice: sounds, little animations, end-of-day report card.
-5. Deploy as a static page and make the QR code.
+5. Deploy on Vercel from GitHub (`.vercelignore` keeps photos, .blend and tools offline) and make the QR code.
