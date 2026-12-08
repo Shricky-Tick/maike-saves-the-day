@@ -107,6 +107,8 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 
 - **Dec 8, fourth playtest**: too easy (mood always full, quests slow) → more drain, smaller refills, almost no calm regen, faster emergencies, tighter emergency timers, 3 quest slots after noon. Tuned with a bot simulation (see AGENTS.md). Secret note now unlocked by winning a day. Residents chat when you bump into them again.
 
+- **Dec 8, first phone playtest** (GitHub Pages): difficulty feels right on touch. The controls were too close to Android's back gesture, so they're raised, the back gesture now pauses instead of exiting, and there's a leave-site warning.
+
 ## Roadmap
 1. ✅ Prototype, task engine, phone controls.
 2. ✅ Pixel art, tiles, dialog portraits, pastel UI.

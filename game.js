@@ -790,7 +790,7 @@ function togglePause(force) {
   if (!S.running || S.over) return;
   S.userPaused = typeof force === 'boolean' ? force : !S.userPaused;
   if (S.userPaused) { SFX.pause(); setTimeout(() => S.userPaused && audioPause(true), 160); }
-  else { audioPause(false); SFX.resume(); }
+  else { audioPause(false); SFX.resume(); armBackTrap(); }
   document.getElementById('pauseScreen').classList.toggle('hidden', !S.userPaused);
   heldKeys.length = 0; dpadDir = null; input.run = false; input.a = false;
 }
@@ -817,6 +817,21 @@ btnMusic.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleMusi
 document.getElementById('btnPause').addEventListener('pointerdown', (e) => { e.preventDefault(); togglePause(); });
 btnMute.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleMute(); });
 document.getElementById('resumeBtn').addEventListener('click', () => togglePause(false));
+
+// ---- Android back button / gesture: pause instead of leaving the game ----
+// We add one history entry during a user tap (Start / Back to work). Pressing back pops it, and we pause.
+// (Browsers ignore history entries added without a tap, so we only re-arm on taps.)
+function armBackTrap() {
+  if (!history.state || !history.state.maikeGame) history.pushState({ maikeGame: true }, '');
+}
+addEventListener('popstate', () => {
+  if (!S || !S.running || S.over) return;
+  if (!S.userPaused) togglePause(true);
+});
+// Closing the tab or navigating away mid-day asks first
+addEventListener('beforeunload', (e) => {
+  if (S && S.running && !S.over) { e.preventDefault(); e.returnValue = ''; }
+});
 document.getElementById('restartBtn').addEventListener('click', () => { document.getElementById('pauseScreen').classList.add('hidden'); startGame(true); });
 btnPhone.addEventListener('pointerdown', (e) => { e.preventDefault(); usePhone(); });
 
@@ -984,6 +999,7 @@ function closeLog() {
   document.getElementById('logScreen').classList.add('hidden');
   S.userPaused = false;
   audioPause(false);
+  armBackTrap();
   heldKeys.length = 0; dpadDir = null; input.a = false;
 }
 document.getElementById('btnLog').addEventListener('pointerdown', (e) => { e.preventDefault(); openLog(); });
@@ -1002,7 +1018,8 @@ function resize() {
   const w = stage.clientWidth;
   // keep the canvas from eating the controls on short screens
   // leave room for HUD, the dialog strip below the map, buttons row, quest list and controls (~380px)
-  const maxH = Math.min(window.innerHeight * 0.42, window.innerHeight - 380);
+  const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const maxH = Math.min(window.innerHeight * 0.42, window.innerHeight - (touch ? 426 : 380)); // touch: room for the raised controls
   const cssW = Math.min(w, maxH * VW / VH);
   cv.style.width = cssW + 'px';
   cv.style.margin = '0 auto';
@@ -1227,6 +1244,7 @@ function startGame(skipTour) {
   document.getElementById('logScreen').classList.add('hidden');
   resize();
   audioInit(); audioPause(false); SFX.start(); musicStart('day'); // the Start tap unlocks audio
+  armBackTrap(); // the Start tap also lets us catch the Android back gesture
   if (skipTour === true) toast('09:00. Good morning, Maike! Coffee first? No time.', 2500);
   else startTask('tutorial');
 }

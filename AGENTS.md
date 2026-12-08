@@ -106,7 +106,9 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 ## Screen layout (phone)
 - The dialog box sits **below** the map, never on top of it, so it can't hide Maike. Its space is always reserved (`visibility`, not `display`), so the layout doesn't jump.
-- `resize()` caps the map at `min(42% of height, height - 380px)` so everything fits down to 360×640.
+- `resize()` caps the map at `min(42% of height, height - 380px)` (426px on touch screens) so everything fits down to 360×640.
+- On touch screens (`pointer: coarse`), `#app` gets 34px extra bottom padding so the D-pad and A/B sit above Android's back/home gesture area.
+- **Android back = pause, not exit**: `armBackTrap()` pushes one history entry during a user tap (Start, resume, closing the log). The back gesture pops it, and `popstate` pauses the game. Browsers ignore history entries added without a tap, so only re-arm from tap handlers. `beforeunload` asks "Leave site?" while a day is running.
 - If you add UI below the map, re-check 375×667 and 360×640 with a long tip message.
 
 ## Pause and sound
