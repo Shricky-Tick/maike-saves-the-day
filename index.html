@@ -70,8 +70,14 @@
   .btns { display: flex; gap: 14px; align-items: center; }
   .btn { width: 66px; height: 66px; border-radius: 50%; background: var(--pink); color: var(--ink); box-shadow: 0 5px 0 var(--pinkDk);
     display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; touch-action: none; }
-  .btn.b { width: 52px; height: 52px; background: var(--lav); box-shadow: 0 5px 0 #8f7fd6; font-size: 15px; margin-top: 30px; }
+  .btn.b { width: 52px; height: 52px; background: var(--lav); box-shadow: 0 5px 0 #8f7fd6; font-size: 15px; }
   .btn.on { transform: translateY(3px); box-shadow: 0 2px 0 var(--pinkDk); }
+  .btnWrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .btnWrap:first-child { margin-top: 30px; }
+  .btnCap { font-size: 9px; font-weight: 700; opacity: .6; letter-spacing: .03em; white-space: nowrap; }
+  #logList { max-height: 55vh; overflow-y: auto; text-align: left; margin: 8px 0; }
+  .logItem { font-size: 12px; padding: 6px 2px; border-bottom: 1px dashed #d9cfe8; }
+  .logItem .lt { font-size: 10px; opacity: .55; }
   .btn.b.on { box-shadow: 0 2px 0 #8f7fd6; }
 
   .overlay { position: fixed; inset: 0; background: rgba(42,35,56,.96); display: flex; align-items: center;
@@ -105,11 +111,14 @@
       <div id="dbody"><div id="dname"></div><div id="dtext"></div></div>
     </div>
   </div>
-  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div class="iconBtns"><div id="btnPause" class="iconBtn" title="Pause (Esc)">⏸</div><div id="btnMute" class="iconBtn" title="Mute (M)">🔊</div><div id="btnPhone" title="Your phone (P)">📱</div></div></div>
+  <div id="handsRow"><div><span id="floorName">Ground floor</span><span id="hands"></span></div><div class="iconBtns"><div id="btnLog" class="iconBtn" title="Message log (L)">📜</div><div id="btnPause" class="iconBtn" title="Pause (Esc)">⏸</div><div id="btnMute" class="iconBtn" title="Mute (M)">🔊</div><div id="btnPhone" title="Your phone (P)">📱</div></div></div>
   <div id="tasks"></div>
   <div id="controls">
     <div id="dpad"><div class="h"></div><div class="v"></div><div class="c"></div></div>
-    <div class="btns"><div class="btn b" id="btnB">B</div><div class="btn" id="btnA">A</div></div>
+    <div class="btns">
+      <div class="btnWrap"><div class="btn b" id="btnB">B</div><div class="btnCap">hold to run</div></div>
+      <div class="btnWrap"><div class="btn" id="btnA">A</div><div class="btnCap">use · talk · next</div></div>
+    </div>
   </div>
 </div>
 
@@ -117,7 +126,7 @@
   <canvas class="portraitBig" width="32" height="32"></canvas>
   <h1>Maike Saves the Day<br>in the Office</h1>
   <p>The residents need you. The posters need updating. The tea supply is in danger.</p>
-  <p class="small">D-pad: walk · walk into things to use them<br>A: interact · hold B: run · 📱 phone jobs<br>
+  <p class="small">D-pad: walk · walk into things to do quests<br>A: use / talk / next message · hold B: run<br>📱 phone jobs · 📜 missed messages<br>
   Your first job: give a visitor the tour. Then keep the Office Mood up until 18:00!</p>
   <button id="startBtn">Start the day ♥</button><br>
   <button id="skipBtn" class="ghost">Skip the tour</button>
@@ -128,6 +137,12 @@
   <p>Even heroes take a coffee break. The office will wait for you.</p>
   <button id="resumeBtn">Back to work ♥</button><br>
   <button id="restartBtn" class="ghost">Restart the day</button>
+</div></div>
+
+<div class="overlay hidden" id="logScreen"><div class="box">
+  <h1>📜 Today's messages</h1>
+  <div id="logList"></div>
+  <button id="logClose">Back to work</button>
 </div></div>
 
 <div class="overlay hidden" id="endScreen"><div class="box">

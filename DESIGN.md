@@ -9,6 +9,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - 16 px tiles, 11×10 tile viewport, scaled up with crisp pixels. Pastel UI on a dusky lavender background.
 - Maike: platinum spiky pixie cut, rosy cheeks, mint-green shirt, pearl necklace with a gold heart.
 - Dialog portraits have human eyes: brows, lash line, whites, a warm-brown iris with a highlight, and a pupil.
+- Maike's portrait is a slim Nordic face: voluminous spiky platinum pixie, short sides, small ears with gold studs, narrow jaw, pink lips in a toothy smile.
 - The office is drawn from photos and sketches: concrete floor, ochre plaster wall, mustard armchairs, green couch, persian rug, chandelier, big window, glass meeting room.
 
 ## The office (two maps, from the floor-plan sketches)
@@ -49,7 +50,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 
 **Pause & mute**: ⏸ (Esc) opens a coffee-break pause card (resume / restart the day). 🔊/🔇 (M) toggles sound and is remembered on the device. There is no audio yet.
 
-**Controls**: D-pad to walk. Walking into something interacts with it. A = interact. Hold B = run. The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
+**Controls**: D-pad to walk. Walking into a quest target does the quest step, **silently** for everything else (no chit-chat when you just bump into furniture or people). **A** = use / talk on purpose (descriptions and resident chat), and with nothing in front of you it skips to the next message. Hold **B** = run. **📜** (L) opens today's message log (the game pauses). The 📱 button (or A with nothing in front of you) does phone jobs. On a keyboard: arrows/WASD, Space/Enter/Z, Shift/X, P.
 
 ## Tone (important)
 Maike is the coordinator and the **hero**: she organises, fixes, decides and rescues.
@@ -58,17 +59,17 @@ Calls, orders and bookings happen on her phone. She has **no fixed desk**: she w
 
 ## Secret Santa
 The giver stays anonymous. Gabriele is an ordinary resident, with no hints anywhere, including code comments (the JS is public once deployed).
-A hidden note in the coat rack (walk into it 3 times) wishes Merry Christmas from "your Secret Santa". The end screen hints at it.
+A hidden note in the coat rack (revealed the **first** time you check it) wishes Merry Christmas from "your Secret Santa". The end screen hints at it.
 
 ## Residents
 Gabriele, Peter, Michael, Amal, Bruno, Charlotte, Ching, Dekel, Frank, Juan-Claude, Nina.
-Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
+Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. Gabriele: white, brown hair. Charlotte: Swedish, blonde.
 
 ## Quests
 | Quest | Steps |
 |---|---|
 | Tutorial tour | see Core loop |
-| Posters | take down the 3 old community posters (W.C. corridor wall, north wall by the stairs, kitchen wall right of the bar table; any order) → print new ones → hang them on the same walls |
+| Posters (hint = live checklist of the 3 walls, ○/✓) | take down the 3 old community posters (W.C. corridor wall, north wall by the stairs, kitchen wall right of the bar table; any order) → print new ones → hang them on the same walls |
 | Tour (later visitors) | welcome at the entrance → meeting room pitch → kitchen → see them out |
 | Brunch | 📱 order Brötchen & veggies from Edeka → meet the delivery at the entrance → set up on the counter above the tea (the food stays there for the rest of the day) |
 | Cinema night | projector from supplies → set up at the couch → 📱 announce in the community chat |
@@ -79,7 +80,7 @@ Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
 | Wi-Fi down | rescue the router |
 | W.C. flooding | 📱 call the plumber → close off the W.C. → let the plumber in at the entrance |
 | Laptop at 2% (Juan-Claude) | lost & found in supplies → bring him the charger |
-| Locked out (Bruno) | let him in at the entrance |
+| Locked out (Bruno) | the tedee app is cruel to him again → let him in manually at the entrance |
 | Double-booked meeting room | sort it out in the meeting room |
 | Dishwasher flood | shut the valve at the dishwasher → 📱 book the repair |
 | Coffee machine (Nina) | legendary three-button reset |
@@ -101,6 +102,8 @@ Juan-Claude is a real person: **white, wears a cap** (set in `NPC_STYLES`).
   - black armchair upstairs; bigger coffee table; fridge next to the dishwasher; white oval dining table; brunch spot above the tea.
 
   Quests: Edeka brunch; fuses and bulb split into two quests; fewer tours, with varied visitor names.
+
+- **Dec 8, third playtest**: bumping things spammed notifications → silent bumps, chat on A only. Secret note on first visit. Maike's portrait looked like "an average American guy" → slim Nordic redesign. Posters hint is a checklist. Tedee quest. Mood too punishing → bigger reward, recovers when calm. Message log. A/B labelled; A also skips messages.
 
 ## Roadmap
 1. ✅ Prototype, task engine, phone controls.

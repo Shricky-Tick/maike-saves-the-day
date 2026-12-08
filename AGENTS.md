@@ -91,6 +91,11 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
 
+## Interaction and messages
+- `interact(hit, explicit)`. `explicit` is true only for an A press. Bumping (walking into things) does quest steps and the one-time secret note, nothing else. Flavor text and resident chat need A. Keep it that way, because spammy notifications were a playtest complaint.
+- Every `toast()` also goes into `S.log` (max 80 entries), shown newest first by the 📜 button (`openLog()`, which pauses).
+- A with nothing in front of you: phone job if one is pending, otherwise `skipDialog()`.
+
 ## Pause and sound
 - `S.userPaused` is the player's pause (⏸ button / Esc, pause card). `S.paused` is the automatic pause while the tab is hidden. Both stop `update()`, dialogs and particles.
 - `SOUND.muted` (persisted in `localStorage['maike-muted']`, toggled with 🔊 or M). **Any future sound code must check `SOUND.muted` before playing**, and should start audio only after a user tap (browser autoplay rules).
@@ -101,8 +106,9 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 | `SEC_PER_HOUR` | 60 | the day takes 9 min |
 | `MAX_ACTIVE` | 2 | quests on screen at once |
 | `RELEASE_GAP` | 6 s | breather before the next queued quest |
-| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.07 / 0.15 | mood lost per second per open quest |
-| `FAIL_HIT` / `DONE_BONUS` | 15 / 8 | mood lost on a fail / gained on a finish |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.055 / 0.11 | mood lost per second per open quest |
+| `CALM_REGEN` | 0.25 | mood regained per second while no quest is open |
+| `FAIL_HIT` / `DONE_BONUS` | 15 / 15 | mood lost on a fail / gained on a finish |
 | `EM_GAP_EARLY` / `EM_GAP_LATE` | — | emergency spacing at 09:00 / at 18:00, in in-game minutes |
 | `HANDS` | 3 | items Maike can carry |
 

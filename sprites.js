@@ -20,39 +20,41 @@ const PALETTE = {
   p: '#4b5875', // trousers
   b: '#3a2f2f', // shoes
   i: '#7a5a3c', // iris (warm brown)
+  r: '#e0707f', // lips
 };
 
 const mirror = (rows) => rows.map((r) => r + [...r].reverse().join(''));
 const flipH = (rows) => rows.map((r) => [...r].reverse().join(''));
 
 // ---------- Maike portrait (32x32, for dialog boxes) ----------
-// Eyes (left half, mirrored): brow, gap, lash line, [white iris highlight white], [white pupil iris white], soft lower lid.
+// Slim Nordic face: voluminous spiky pixie on top, short sides, small ears with gold studs, narrow jaw and pointed chin,
+// long lashes with a little outer flick, pink lips in a toothy smile. Eyes: lash line, [white iris highlight white], [white pupil iris white], lower lid.
 const MAIKE_PORTRAIT = mirror([
   '................',
-  '................',
-  '..............k.',
-  '.............khk',
-  '..........k.khhh',
-  '.........khkhhhh',
-  '........khhhhhhh',
-  '.......khhhhhhhh',
-  '......khhhhHhhhh',
-  '.....khhhHhhhhhh',
-  '.....khhHhhhhhhh',
-  '.....khhHhhhhhhh',
-  '.....khhhsssHhhh',
-  '.....khhssssssHh',
-  '.....kHsssHHHHss',
-  '.....kHsssssssss',
-  '.....kHssskkkkss',
-  '.....kHssswilwss',
-  '.....kSssswiewss',
-  '.....kSsccsSSsss',
-  '.....kSsccsskkkk',
-  '......kSsssskttt',
-  '......kSssssskmm',
-  '.......kSssssskk',
-  '........kkSSssss',
+  '...........k....',
+  '..........khk..k',
+  '.......k..khhkkh',
+  '......khk.khhhhh',
+  '......khhkhhhhhh',
+  '.....khhhhhhhhhh',
+  '.....khhhhhHhhhh',
+  '....khhhhHhhhhhh',
+  '....khhhHhhhhhhh',
+  '....khhHhhhhhhhh',
+  '....khhHhhhhHhhh',
+  '.....khhhhhHssss',
+  '.....kHhhsssssss',
+  '......khsssHHHss',
+  '......ksssssssss',
+  '.....kSssskkkkss',
+  '.....kSssswilwss',
+  '.....kossswiewss',
+  '......ksccsSSsss',
+  '......ksccssssrr',
+  '......kssssssrtt',
+  '.......kssssssrr',
+  '........ksssssss',
+  '.........kkSssss',
   '...........kSsss',
   '......kkgggkSsss',
   '....kkgggggGkwss',

@@ -10,9 +10,10 @@ const CFG = {
   STEP_MS: 180, RUN_MS: 105, // time to walk / run one tile
   HANDS: 3,                  // items Maike can carry
   MOOD_START: 100,
-  DRAIN_CHORE: 0.07,         // mood lost per second per open chore
-  DRAIN_EMERG: 0.15,         // ... per open emergency
-  FAIL_HIT: 15, DONE_BONUS: 8,
+  DRAIN_CHORE: 0.055,        // mood lost per second per open chore
+  DRAIN_EMERG: 0.11,         // ... per open emergency
+  FAIL_HIT: 15, DONE_BONUS: 15,
+  CALM_REGEN: 0.25,          // mood regained per second while no quest is open
   MAX_ACTIVE: 2,             // quests on screen at once; the rest wait politely in a queue
   RELEASE_GAP: 6,            // real seconds between queued quests appearing
   EM_GAP_EARLY: [45, 70],    // in-game minutes between emergencies at 09:00
@@ -140,7 +141,7 @@ const SPOTS = {
   phone: { label: 'your phone', flavor: [] },
   couch: { label: 'Couch', flavor: ['The green couch. Do not get comfortable.'] },
   meeting: { label: 'Meeting room', flavor: ['Booked. Always booked.'] },
-  standing: { label: 'Standing desk', flavor: ['Nobody is standing at the standing desk.'] },
+  standing: { label: 'Standing desk', flavor: ['Standing desks: for people who take posture very seriously.'] },
   art: { label: 'Painting', flavor: ['The big blue painting. Very calming. Like you in a crisis.'] },
   plant: { label: 'Plant', flavor: ['A very large plant. Thriving.'] },
   chair: { label: 'Yellow chair', flavor: ['A mustard armchair. Iconic.'] },
@@ -162,9 +163,9 @@ const SPOTS = {
   coffeetable: { label: 'Coffee table', flavor: ['A small black coffee table. Someone left a design magazine.'] },
   fireexit: { label: 'Fire exit', flavor: ['Fire exit. Kept clear, thanks to you.'] },
   mailbox: { label: 'Parcel shelf', flavor: ['The mailboxes and parcel shelf by the entrance.'] },
-  poster2: { label: 'Poster wall', flavor: ['A community poster.'] },
-  poster3: { label: 'Poster wall', flavor: ['A community poster.'] },
-  poster4: { label: 'Poster wall (kitchen)', flavor: ['A community poster, right next to the fridge.'] },
+  poster2: { label: 'North wall (by the stairs)', flavor: ['A community poster.'] },
+  poster3: { label: 'Corridor to the W.C.', flavor: ['A community poster.'] },
+  poster4: { label: 'Kitchen (upstairs)', flavor: ['A community poster, right next to the bar table.'] },
   lamp1: { label: 'Lamp by the couch', flavor: ['A cosy floor lamp.'] }, lamp2: { label: 'Lamp by the standing desks', flavor: ['A floor lamp.'] },
   lamp3: { label: 'Lamp by the couch (upstairs)', flavor: ['A cosy floor lamp.'] }, lamp4: { label: 'Lamp by the standing desk (upstairs)', flavor: ['A floor lamp.'] },
 };
@@ -178,8 +179,10 @@ const SPECIAL_LINES = {};
 // Per-person look tweaks so real people are recognisable
 const NPC_STYLES = {
   'Juan-Claude': { look: ['#7a5232', '#5e3e25', '#f6d2b8', '#e3ad94'], cap: ['#3d5a80', '#2c4361'] },
+  Gabriele: { look: ['#6b4a32', '#523823', '#f4d0b6', '#e0ad93'] },   // white, brown hair
+  Charlotte: { look: ['#f2db8f', '#d6bb68', '#f8dcc8', '#e9bca4'] },  // Swedish, blonde
 };
-// Hidden note: talk to the coat rack 3 times. Keep the giver anonymous.
+// Hidden note: revealed the first time Maike checks the coat rack. Keep the giver anonymous.
 const SECRET_SANTA_NOTE = 'There is a note tucked in a coat pocket: "Merry Christmas, Maike! Thank you for making this place feel like home. Your Secret Santa"';
 
 // Seats: [floor, x, y, facing]. At the ground-floor work tables people sit on the LEFT side, facing the window (east).
@@ -237,7 +240,7 @@ function newState() {
     uid: 0, colorIdx: 0,
     stats: { done: 0, failed: 0, signed: 0, emergencies: 0 },
     toastQ: [], toastT: 0, toastCur: null, toastChars: 0, fade: 0, steps: 0,
-    coatTries: 0, foundNote: false, particles: [],
+    foundNote: false, particles: [], log: [],
     queue: [], releaseT: 0, tutorial: false,
   };
 }
@@ -294,7 +297,7 @@ const TASKS = {
   },
   // ---------- big scheduled jobs ----------
   posters() {
-    const spots = shuffle(['poster2', 'poster3', 'poster4']); // the 3 community poster walls
+    const spots = ['poster3', 'poster2', 'poster4']; // the 3 community poster walls, in checklist order
     return {
       kind: 'chore', title: 'The community posters are out of date!', duration: 305,
       steps: [
@@ -418,10 +421,10 @@ const TASKS = {
   locked() {
     if (!residentAvailable('Bruno')) return null;
     return {
-      kind: 'emergency', title: 'Bruno forgot his key and is pressing his face against the window.', duration: 90,
+      kind: 'emergency', title: 'The tedee app is being cruel to Bruno again. He is stuck outside, face against the glass.', duration: 90,
       onStart() { S.npcs.find((n) => n.name === 'Bruno').hidden = true; return true; },
       onEnd() { S.npcs.find((n) => n.name === 'Bruno').hidden = false; },
-      steps: [{ at: 'entry', hint: 'Let Bruno in', say: 'You let Bruno in. He leaves a nose print on the glass.' }],
+      steps: [{ at: 'entry', hint: 'Let Bruno in manually', say: 'You open the door the old-fashioned way. Take that, tedee. Bruno is saved.' }],
     };
   },
   meeting() {
@@ -581,7 +584,8 @@ function hitAt(f, x, y) {
 const hasItem = (name, task) => S.hands.some((it) => it.name === name && it.task === task.id);
 function takeItem(name, task) { const i = S.hands.findIndex((it) => it.name === name && it.task === task.id); if (i >= 0) S.hands.splice(i, 1); }
 
-function interact(hit) {
+// explicit = the player pressed A. Just walking into things only does quest work (no chit-chat).
+function interact(hit, explicit) {
   let acted = false;
   for (const task of [...S.tasks]) {
     const step = task.steps[task.i];
@@ -611,15 +615,19 @@ function interact(hit) {
     else initStep(task);
   }
   if (acted) return;
+  if (hit.key === 'coats' && !S.foundNote) {
+    // Hidden Secret Santa note: revealed the first time you check the coat rack. Never names the giver.
+    S.foundNote = true;
+    toast(SECRET_SANTA_NOTE, 6000, 'gift');
+    burst('#ff8fb1');
+    return;
+  }
+  if (!explicit) return;
+  if (hit.key === 'coats') { toast('The note is safe in your pocket. ♥', 1500); return; }
   if (hit.npc) {
     const n = hit.npc;
     if (n.kind === 'visitor') toast(`${n.name}: Just looking around!`);
     else toast(`${n.name}: ${pick(SPECIAL_LINES[n.name] || RESIDENT_LINES)}`);
-  } else if (hit.key === 'coats' && ++S.coatTries >= 3) {
-    // Hidden Secret Santa note. Never names the giver.
-    S.foundNote = true; S.coatTries = 0;
-    toast(SECRET_SANTA_NOTE, 6000, 'gift');
-    burst('#ff8fb1');
   } else {
     const sp = SPOTS[hit.key];
     if (sp && sp.flavor.length) toast(pick(sp.flavor));
@@ -646,6 +654,7 @@ addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'p') usePhone();
   if (e.key === 'Escape') togglePause();
   if (e.key.toLowerCase() === 'm') toggleMute();
+  if (e.key.toLowerCase() === 'l') { if (document.getElementById('logScreen').classList.contains('hidden')) openLog(); else closeLog(); }
 });
 addEventListener('keyup', (e) => {
   const d = keyDirs[e.key] || keyDirs[e.key.toLowerCase()];
@@ -723,8 +732,9 @@ function updatePlayer(dtMs, now) {
     input.a = false;
     const [dx, dy] = DIRS[p.dir];
     const hit = hitAt(S.floor, p.x + dx, p.y + dy);
-    if (hit) interact(hit);
+    if (hit) interact(hit, true);
     else if (phonePending()) interact({ key: 'phone' });
+    else skipDialog(); // A with nothing in front of you = next message
   }
   if (p.t < 1 || !dir) return;
   p.dir = dir;
@@ -760,6 +770,7 @@ function update(dt, now) {
     S.nextEm = S.min + rand(lo, hi);
   }
   // timers and mood
+  if (!S.tasks.length) S.mood = Math.min(100, S.mood + dt * CFG.CALM_REGEN);
   for (const task of [...S.tasks]) {
     task.t -= dt;
     S.mood -= dt * (task.kind === 'emergency' ? CFG.DRAIN_EMERG : CFG.DRAIN_CHORE);
@@ -783,6 +794,8 @@ function toast(msg, ms = 1800, who) {
     else who = 'Maike';
   }
   ms = Math.max(ms, 900 + msg.length * 1000 / TYPE_CPS + msg.length * 25);
+  S.log.push({ who, msg, time: S.tutorial ? 'Tour' : fmtTime(S.min) });
+  if (S.log.length > 80) S.log.shift();
   S.toastQ.push({ msg, ms, who });
   // When backed up, drop chit-chat first; quest arrivals and tips are never dropped.
   while (S.toastQ.length > 5) {
@@ -820,14 +833,33 @@ function updateToast(dt) {
   if (next) showDialog(next);
   else { S.toastCur = null; dialogEl.style.display = 'none'; }
 }
-// Tap the dialog to finish typing / skip to the next message
-dialogEl.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
+// Tap the dialog (or press A with nothing in front of you) to finish typing / skip to the next message
+function skipDialog() {
   const cur = S.toastCur;
   if (!cur) return;
   if (S.toastChars < cur.msg.length) { S.toastChars = cur.msg.length; dtextEl.textContent = cur.msg; S.toastT = Math.min(S.toastT, 1500); }
   else S.toastT = 0;
-});
+}
+dialogEl.addEventListener('pointerdown', (e) => { e.preventDefault(); skipDialog(); });
+
+// Message log: everything that was said today, newest first (pauses the game while open)
+const LOG_NAMES = { phone: '📱 New quest', tip: '💡 Tip', gift: '🎁 Secret note' };
+function openLog() {
+  if (!S.running || S.over) return;
+  S.userPaused = true;
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  document.getElementById('logList').innerHTML = S.log.length
+    ? S.log.slice().reverse().map((l) => `<div class="logItem"><span class="lt">${l.time}</span> <b>${esc(LOG_NAMES[l.who] || l.who)}</b><br>${esc(l.msg)}</div>`).join('')
+    : '<p>Nothing yet. Enjoy the quiet!</p>';
+  document.getElementById('logScreen').classList.remove('hidden');
+}
+function closeLog() {
+  document.getElementById('logScreen').classList.add('hidden');
+  S.userPaused = false;
+  heldKeys.length = 0; dpadDir = null; input.a = false;
+}
+document.getElementById('btnLog').addEventListener('pointerdown', (e) => { e.preventDefault(); openLog(); });
+document.getElementById('logClose').addEventListener('click', closeLog);
 
 // ===================== Render =====================
 const cv = document.getElementById('c');
@@ -1017,7 +1049,7 @@ function renderHud() {
   const html = S.tasks.map((t) => {
     const step = t.steps[t.i];
     let hint = step.hint;
-    if (step.any) hint += ` (${t.total - t.remaining.length}/${t.total})`;
+    if (step.any) hint += ': ' + step.any.map((k) => (t.remaining.includes(k) ? '○ ' : '✓ ') + targetLabel(k, t)).join(' · '); // checklist
     else {
       const pos = targetPos(step.at, t);
       hint += ' → ' + targetLabel(step.at, t) + (pos && pos.f !== S.floor ? (pos.f === 1 ? ' (upstairs)' : ' (downstairs)') : '');
@@ -1055,6 +1087,7 @@ function startGame(skipTour) {
   document.getElementById('startScreen').classList.add('hidden');
   document.getElementById('endScreen').classList.add('hidden');
   document.getElementById('pauseScreen').classList.add('hidden');
+  document.getElementById('logScreen').classList.add('hidden');
   resize();
   if (skipTour === true) toast('09:00. Good morning, Maike! Coffee first? No time.', 2500);
   else startTask('tutorial');
