@@ -1,0 +1,12 @@
+# Private: Maike's photo must never go online
+hero-character-ref.jpeg
+hero-character-ref.*
+
+# Blender autosave backups
+*.blend1
+*.blend2
+
+# Local tooling
+.claude/
+.vercel/
+.DS_Store

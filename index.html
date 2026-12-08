@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1b22">
+<title>Maike Saves the Day in the Office</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #1b1b22; color: #f3eee2;
+    font: 13px/1.3 ui-monospace, "Courier New", monospace; overflow: hidden;
+    user-select: none; -webkit-user-select: none; touch-action: none; }
+  #app { display: flex; flex-direction: column; height: 100dvh; max-width: 520px; margin: 0 auto;
+    padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom); }
+
+  #hud { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  #clock { font-size: 18px; font-weight: bold; min-width: 58px; }
+  #moodWrap { flex: 1; }
+  #moodLabel { font-size: 10px; opacity: .8; }
+  #moodBar { height: 10px; background: #333; border: 2px solid #f3eee2; }
+  #moodFill { height: 100%; width: 100%; background: #6c6; transition: width .2s; }
+  #floorName { font-size: 10px; opacity: .8; text-align: right; min-width: 70px; }
+
+  #stage { position: relative; width: 100%; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; background: #000; border: 2px solid #f3eee2; }
+  #toast { position: absolute; left: 6px; right: 6px; bottom: 6px; background: #f3eee2; color: #1b1b22;
+    border: 3px solid #1b1b22; outline: 2px solid #f3eee2; padding: 6px 8px; font-size: 12px;
+    display: none; }
+
+  #hands { padding: 4px 0; font-size: 11px; opacity: .9; }
+  #tasks { flex: 1; overflow-y: auto; min-height: 60px; }
+  .task { border-left: 6px solid; background: #26262f; margin: 4px 0; padding: 4px 6px; }
+  .task .t { font-size: 11px; }
+  .task .h { font-size: 11px; opacity: .8; }
+  .task .bar { height: 3px; background: #444; margin-top: 3px; }
+  .task .bar div { height: 100%; }
+  .task.em .t::before { content: "⚠ "; }
+
+  #controls { display: flex; justify-content: space-between; align-items: center; height: 150px; flex: none; }
+  #dpad { width: 140px; height: 140px; position: relative; touch-action: none; }
+  #dpad div { position: absolute; background: #3a3a46; border: 2px solid #55556a; }
+  #dpad .h { left: 0; right: 0; top: 47px; height: 46px; border-radius: 6px; }
+  #dpad .v { top: 0; bottom: 0; left: 47px; width: 46px; border-radius: 6px; }
+  #dpad .c { left: 47px; top: 47px; width: 46px; height: 46px; border: none; }
+  .btns { display: flex; gap: 14px; align-items: center; }
+  .btn { width: 64px; height: 64px; border-radius: 50%; background: #a8324a; border: 3px solid #d65a72;
+    display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; touch-action: none; }
+  .btn.b { width: 52px; height: 52px; background: #3a3a46; border-color: #55556a; font-size: 14px; margin-top: 30px; }
+  .btn.on { filter: brightness(1.4); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(15,15,20,.94); display: flex; align-items: center;
+    justify-content: center; text-align: center; padding: 24px; z-index: 10; }
+  .overlay .box { max-width: 400px; }
+  .overlay h1 { font-size: 22px; margin: 0 0 12px; }
+  .overlay p { opacity: .9; }
+  .overlay button { font: inherit; font-size: 16px; padding: 10px 24px; margin-top: 16px; background: #f3eee2;
+    color: #1b1b22; border: 3px solid #a8324a; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div id="clock">09:00</div>
+    <div id="moodWrap"><div id="moodLabel">OFFICE MOOD</div><div id="moodBar"><div id="moodFill"></div></div></div>
+    <div id="floorName">Ground floor</div>
+  </div>
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="toast"></div>
+  </div>
+  <div id="hands"></div>
+  <div id="tasks"></div>
+  <div id="controls">
+    <div id="dpad"><div class="h"></div><div class="v"></div><div class="c"></div></div>
+    <div class="btns"><div class="btn b" id="btnB">B</div><div class="btn" id="btnA">A</div></div>
+  </div>
+</div>
+
+<div class="overlay" id="startScreen"><div class="box">
+  <h1>Maike Saves the Day<br>in the Office</h1>
+  <p>Residents need you. Posters need hanging. The tea is running low.</p>
+  <p style="font-size:12px">D-pad: walk · walk into things to use them · A: interact · hold B: run<br>
+  Keep the Office Mood above zero until 18:00.</p>
+  <button id="startBtn">Start the day</button>
+</div></div>
+
+<div class="overlay hidden" id="endScreen"><div class="box">
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <p id="endStats" style="font-size:12px"></p>
+  <button id="againBtn">Play again</button>
+</div></div>
+
+<script src="game.js"></script>
+</body>
+</html>
