@@ -34,7 +34,7 @@ const TASK_COLORS = ['#ff8fb1', '#7fd3ff', '#ffc46b', '#c9a8ff', '#8fe3b0', '#ff
 // small supplies closet top-left (door in the north wall, fuse box inside), W.C. down the corridor at the
 // bottom-left then left, stairs start right of the printer, work tables flush with the north wall,
 // two horizontal desks back to back near the entrance, mustard armchairs on both sides of the couch,
-// meeting room with doors north and east, lamps only beside the couch and the standing desks.
+// a deep meeting room (table in the middle) with doors north and east, lamps only beside the couch and the standing desks.
 const GROUND = [
   '     #####                        ',
   '     #KKb#                        ',
@@ -48,8 +48,10 @@ const GROUND = [
   '     3...............TTTT....rCW  ',
   '     #.......................rCW  ',
   '     #..MdMMMMMM.............rYW  ',
-  '     #..MmmXXXmM..............5W  ',
-  '     #..MmmXXXmd...............W  ',
+  '     #..MmmmmmmM..............5W  ',
+  '     #..MmmXXXmM...............W  ',
+  '     #..MmmXXXmM...............W  ',
+  '     #..Mmmmmmmd...............W  ',
   '     #..MmmmmmmM..sss.sss.sss6.#  ',
   ' ######_########################  ',
   ' ####G..#                         ',
@@ -185,7 +187,7 @@ const SEATS = [
   // the 1-tile aisles between the west tables are dead ends, so people only sit at their top end
   [0, 9, 4, 'right'], [0, 9, 6, 'right'], [0, 12, 4, 'right'], [0, 15, 4, 'right'],
   [0, 22, 7, 'down'], [0, 24, 7, 'down'], [0, 24, 10, 'up'],
-  [0, 19, 13, 'down'], [0, 23, 13, 'down'],
+  [0, 19, 15, 'down'], [0, 23, 15, 'down'],
   [1, 15, 4, 'down'], [1, 20, 7, 'up'], [1, 18, 2, 'up'],
 ];
 // Residents with a fixed desk
@@ -263,7 +265,7 @@ const TASKS = {
       steps: [
         { at: 'visitor', hint: `Welcome ${v} at the entrance`, say: `${v}: Hi! I'd love to see the space!`, fx: (t) => startFollow(t),
           tip: `Good morning, Maike! ${v} is here for a tour. Follow the ! bubble and walk into ${v} to say hello.` },
-        { at: 'meeting', follow: true, hint: 'Pitch in the meeting room', say: 'You explain the vibe: community, coffee, chandelier.',
+        { at: 'meeting', follow: true, inside: 'm', hint: 'Pitch in the meeting room', say: 'You explain the vibe: community, coffee, chandelier.',
           tip: `${v} follows you now. Take them to the meeting room. When a bubble is off-screen, an arrow at the edge points the way.` },
         { at: 'printer', follow: true, hint: 'Show them the printer', say: '"This is the printer. It obeys me."',
           tip: 'The list below the map always tells you the next step and where to go.' },
@@ -301,7 +303,7 @@ const TASKS = {
       onEnd(t) { S.npcs = S.npcs.filter((n) => n !== t.visitor); },
       steps: [
         { at: 'visitor', hint: `Welcome ${v} at the entrance`, say: `${v}: Hi! I'm here for the coworking thing?`, fx: (t) => startFollow(t) },
-        { at: 'meeting', follow: true, hint: 'Pitch in the meeting room', say: 'You explain the vibe: community, coffee, chandelier.' },
+        { at: 'meeting', follow: true, inside: 'm', hint: 'Pitch in the meeting room', say: 'You explain the vibe: community, coffee, chandelier.' },
         { at: 'coffee', follow: true, hint: 'Show them the kitchen', say: '"The kitchen! Free tea, always stocked."' },
         { at: 'entry', follow: true, hint: 'See them out', say: `${v} signed up! Welcome to the community!` },
       ],
@@ -579,6 +581,10 @@ function interact(hit) {
     acted = true;
     if (hit.key === 'visitor' && S.follower && S.follower.task !== task) { toast("You're already giving a tour! One at a time."); continue; }
     if (step.follow && !followerNear(task)) { toast(`Where did ${task.visitor.name} go? They need to be with you.`); continue; }
+    if (step.inside && S.follower) { // e.g. the visitor must be standing inside the meeting room, not at the door
+      const v = S.follower.npc;
+      if (tileAt(v.floor, v.x, v.y) !== step.inside) { toast(`Bring ${v.name} all the way into the meeting room first!`); continue; }
+    }
     if (step.need && !hasItem(step.need, task)) { toast(`You need: ${step.need}.`); continue; }
     if (step.give && S.hands.length >= CFG.HANDS) { toast('Your hands are full!'); continue; }
     if (step.give) S.hands.push({ name: step.give, task: task.id });

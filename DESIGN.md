@@ -17,7 +17,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - Printer table at the top. The router sits on a small table to its left. The **stairs start just right of the printer** and climb left over it (◀).
 - Three work tables in the west wing, **flush with the north wall**. Residents sit **on the left side only, facing the window**.
 - Near the entrance: **two horizontal desks back to back**. Gabriele's fixed desk is here. The chandelier hangs nearby.
-- Glass meeting room in the south-west, with doors on the **north and east** sides. Standing desks along the south wall, leaving room to reach the east door. A floor lamp stands next to the standing desks.
+- Glass meeting room in the south-west, **deep** (5 rows) with the table in the middle and doors on the **north and east** sides. For the pitch, the visitor must be standing inside the room. Standing desks along the south wall, leaving room to reach the east door. A floor lamp stands next to the standing desks.
 - **Supplies closet** (small) through the door in the top-left of the north wall: shelves and the **fuse box**.
 - **W.C.**: down the corridor in the bottom-left corner, then left.
 

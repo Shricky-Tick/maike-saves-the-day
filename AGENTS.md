@@ -69,6 +69,7 @@ Each step is either `{ at: target }` or `{ any: [targets] }` (any order). The re
 | `say` | message shown when the step is done |
 | `hint` | task-list text |
 | `tip` | tutorial-style dialog shown when the step starts |
+| `inside` | map char the escorted visitor must be standing on, e.g. `'m'` = inside the meeting room |
 
 Targets can be:
 - a spot id;
