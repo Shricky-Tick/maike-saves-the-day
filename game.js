@@ -309,6 +309,7 @@ const TASKS = {
         { any: spots, need: 'new posters', hint: 'Hang the new posters', say: 'Poster up. Perfectly straight.', fx: (t, k) => (S.posterState[k] = 'new') },
       ],
       doneMsg: 'Fresh posters everywhere. The community is informed!',
+      onEnd() { S.postersDone = true; }, // unlocks the power-outage emergency (finished or timed out)
     };
   },
   tour(p) {
@@ -486,6 +487,8 @@ const TASKS = {
     };
   },
 };
+// Some emergencies wait until the player has warmed up (the power outage is overwhelming as a first crisis).
+const EMERGENCY_GATES = { fork: () => S.postersDone };
 const EMERGENCIES = ['printerEm', 'tea', 'fork', 'bulb', 'wifi', 'wc', 'charger', 'locked', 'meeting', 'dishwasher', 'coffee', 'fridge', 'speaker', 'parcels'];
 
 const maxActive = () => (S.min >= 180 ? CFG.MAX_ACTIVE_PM : CFG.MAX_ACTIVE); // 180 = 12:00
@@ -899,7 +902,7 @@ function update(dt, now) {
     const prog = S.min / ((CFG.DAY_END - CFG.DAY_START) * 60);
     const lo = CFG.EM_GAP_EARLY[0] + (CFG.EM_GAP_LATE[0] - CFG.EM_GAP_EARLY[0]) * prog;
     const hi = CFG.EM_GAP_EARLY[1] + (CFG.EM_GAP_LATE[1] - CFG.EM_GAP_EARLY[1]) * prog;
-    const pool = shuffle(EMERGENCIES.filter((k) => !S.tasks.some((t) => t.key === k) && !S.queue.includes(k))).sort((a, b) => (S.emUsed[a] || 0) - (S.emUsed[b] || 0));
+    const pool = shuffle(EMERGENCIES.filter((k) => !S.tasks.some((t) => t.key === k) && !S.queue.includes(k) && (!EMERGENCY_GATES[k] || EMERGENCY_GATES[k]()))).sort((a, b) => (S.emUsed[a] || 0) - (S.emUsed[b] || 0));
     for (const k of pool) if (spawnTask(k)) { S.emUsed[k] = (S.emUsed[k] || 0) + 1; break; }
     S.nextEm = S.min + rand(lo, hi);
   }
@@ -1244,7 +1247,7 @@ function endGame(won) {
 const SAVE_KEY = 'maike-save', SAVE_VERSION = 1;
 const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
-  'brunchOut', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
+  'brunchOut', 'postersDone', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
 let saveT = 0;
 function saveGame() {
   if (!S || !S.running || S.over) return;

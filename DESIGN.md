@@ -77,7 +77,7 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 | Cinema night | projector from supplies → set up at the couch → 📱 announce in the community chat |
 | Printer emergency | rescue the printer → teach the resident the trick |
 | Black tea (Michael) | secret tea reserve in supplies → restock the tea supplies by the coffee machine |
-| Fork in the socket (Peter) | lights go out (dark screen) → reset the fuse box in the supplies closet |
+| Fork in the socket (Peter) | lights go out (dark screen) → reset the fuse box in the supplies closet. **Only appears after the posters quest has ended** (too overwhelming as a first crisis) |
 | Lamp went pop | a bulb from the supplies closet → fix that one lamp (it is drawn dark) |
 | Wi-Fi down | rescue the router |
 | W.C. flooding | 📱 call the plumber → let the plumber (blue shirt, red cap) in at the entrance → they follow you to the W.C. → they fix it for a few seconds → they walk out on their own |

@@ -10,3 +10,6 @@ hero-character-ref.*
 .claude/
 .vercel/
 .DS_Store
+
+# Printed gift card (personal, never online)
+print/

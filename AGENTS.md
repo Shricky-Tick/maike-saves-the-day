@@ -98,6 +98,7 @@ Walkers path-find with BFS, wait while Maike blocks the way, and glide between t
 Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
+- `EMERGENCY_GATES[key]` can hold an emergency back until a condition is true. Example: `fork` waits for `S.postersDone`, which the posters quest's `onEnd` sets whether it was finished or timed out. Gate flags that matter mid-day must be in `STATE_FIELDS`.
 
 ## Interaction and messages
 - `interact(hit, explicit)`. `explicit` is true only for an A press. Bumping into **furniture** only does quest steps (and the secret note), with no flavor text. Bumping into **residents** starts a chat, but at most once per person every 6 s (`S.lastChat`), because talking to residents matters and spam was a complaint.
