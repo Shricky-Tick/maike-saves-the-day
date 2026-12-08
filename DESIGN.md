@@ -109,5 +109,5 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 1. ✅ Prototype, task engine, phone controls.
 2. ✅ Pixel art, tiles, dialog portraits, pastel UI.
 3. ✅ Pacing pass + tutorial (needs another playtest).
-4. ⬜ Sound effects (chiptune blips, quest jingle, success fanfare) and more juice.
+4. ✅ Sound: original chiptune office theme (pulse lead + echo, triangle bass, noise drums), win/lose jingles, and SFX for every game event (phone ring, alert, chimes, fanfare, wall thud, stairs, text blips, low-mood heartbeat). All synthesized, so no audio files.
 5. ⬜ Deploy on Vercel + QR code.

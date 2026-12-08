@@ -17,7 +17,8 @@ Delivery: **December 11, 2026**. The game design lives in `DESIGN.md`. Read it b
 ## Files
 | File | What |
 |---|---|
-| `index.html` | Layout, all CSS (pastel theme via CSS variables), HUD, dialog box, D-pad/A/B/📱 buttons, title/end overlays. Loads the 3 scripts in order. |
+| `index.html` | Loads `audio.js`, `sprites.js`, `tiles.js`, `game.js`. Layout, all CSS (pastel theme via CSS variables), HUD, dialog box, D-pad/A/B/📱 buttons, title/end overlays. Loads the 3 scripts in order. |
+| `audio.js` | All sound, synthesized live with Web Audio (no files): pulse-wave voices (12.5/25/50% duty), triangle bass, noise drums. `SFX.*` sound effects, `musicStart('day')` loop, `jingle('win'/'lose')`. The music is an **original** composition, so never copy real game tunes. |
 | `sprites.js` | Hand-authored pixel art as text grids (1 char = 1 px, `PALETTE` maps chars to colours). Symmetric art is written as the left half and mirrored with `mirror()`. Maike: 4 directions × walk cycle (`MAIKE.down/up/left/right[frame]`) + 32 px portrait. `npcSprites(key, look, shirt, style)` builds palette-swapped residents (4 directions + portrait, optional cap). Phone and gift icons. |
 | `tiles.js` | Procedural 16 px office tiles. `drawTile()` has one `case` per map char. Static tiles are drawn once per floor into `floorLayer(f)`. Live bits (posters, lamps, router LED, chandelier) are redrawn every frame. Furniture uses `block()`, which autotiles with same-type neighbours. |
 | `game.js` | Everything else: `CFG` tuning, maps, legend, spots, residents, quests (`TASKS`), queue, interaction, input, update loop, rendering, HUD, dialogs, tutorial, end screen. |
@@ -110,7 +111,10 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 ## Pause and sound
 - `S.userPaused` is the player's pause (⏸ button / Esc, pause card). `S.paused` is the automatic pause while the tab is hidden. Both stop `update()`, dialogs and particles.
-- `SOUND.muted` (persisted in `localStorage['maike-muted']`, toggled with 🔊 or M). **Any future sound code must check `SOUND.muted` before playing**, and should start audio only after a user tap (browser autoplay rules).
+- `SOUND.muted` (persisted in `localStorage['maike-muted']`, toggled with 🔊 or M) sets the master gain to 0 (`audioApplyMute()`).
+- Audio starts on the Start / Skip tap (`audioInit()` in `startGame`), as browser autoplay rules require. Pause, the log and a hidden tab suspend the AudioContext (`audioPause`).
+- Sound events: new quest = phone ring, emergency = alert, step = chime, last step = fanfare, fail = sad slide, refused action = "nope", A on things = select blip, walking into a wall = thud, stairs = scale run, phone = boop, secret note = sparkle arpeggio, mood < 25 = heartbeat, dialog typing = blips (pitch per speaker).
+- Checking audio in a scripted test: attach an `AnalyserNode` to `AUDIO.master` and measure RMS.
 
 ## Tuning (`CFG`)
 | Setting | Value | Effect |
@@ -128,6 +132,6 @@ Playtest 1 found it too fast and got the queue. Playtest 2 found quest spacing g
 
 ## Deploy
 - GitHub: `Shricky-Tick/maike-saves-the-day` (private).
-- Vercel: import the repo, Framework "Other", no build command, output = repo root. `.vercelignore` limits the deploy to `index.html`, `game.js`, `sprites.js` and `tiles.js`.
+- Vercel: import the repo, Framework "Other", no build command, output = repo root. `.vercelignore` limits the deploy to `index.html`, `audio.js`, `game.js`, `sprites.js` and `tiles.js`.
 - Then make a QR code for the URL.
 - Commit messages end with the `Co-Authored-By` line the session asks for. Don't push unless asked.

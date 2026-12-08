@@ -1,4 +1,4 @@
-# Only the game itself goes online: index.html, game.js, sprites.js, tiles.js
+# Only the game itself goes online: index.html, audio.js, game.js, sprites.js, tiles.js
 *.blend
 *.blend1
 *.jpg

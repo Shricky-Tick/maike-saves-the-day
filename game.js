@@ -499,6 +499,7 @@ function startTask(key) {
   S.tasks.push(task);
   if (task.tutorial) S.tutorial = true;
   toast((task.kind === 'emergency' ? '⚠ ' : '★ ') + task.title, 3200, 'phone');
+  if (task.kind === 'emergency') SFX.emergency(); else SFX.questNew();
   if (navigator.vibrate) navigator.vibrate(task.kind === 'emergency' ? [80, 60, 80] : 60);
   initStep(task);
   return true;
@@ -507,6 +508,7 @@ function startTask(key) {
 function finishStep(task, step) {
   toast(step.say, 2000);
   sparkle();
+  if (task.i < task.steps.length - 1) SFX.stepDone(); // the last step gets the quest fanfare instead
   task.i++;
   if (task.i >= task.steps.length) endTask(task, true);
   else initStep(task);
@@ -531,12 +533,14 @@ function endTask(task, ok) {
     S.stats.done++;
     if (task.kind === 'emergency') S.stats.emergencies++;
     toast(task.doneMsg || 'Sorted! Another day saved.', 2200, task.tutorial ? 'tip' : undefined);
+    SFX.questDone();
     if (task.onDone) task.onDone(task); // after the message, so a follow-up quest's messages come next
     burst(task.color);
   } else {
     S.mood -= CFG.FAIL_HIT;
     S.stats.failed++;
     toast('✘ Too late: ' + task.title, 2600);
+    SFX.fail();
   }
 }
 
@@ -680,19 +684,19 @@ function interact(hit, explicit) {
     if (!keys.includes(hit.key)) continue;
     if (hit.key === 'visitor' && hit.npc !== task.visitor) continue;
     acted = true;
-    if (hit.key === 'visitor' && S.follower && S.follower.task !== task) { toast("You're already showing someone around! One at a time."); continue; }
-    if (step.follow && !followerNear(task)) { toast(`Where did ${task.visitor.name} go? They need to be with you.`); continue; }
+    if (hit.key === 'visitor' && S.follower && S.follower.task !== task) { toast("You're already showing someone around! One at a time."); SFX.nope(); continue; }
+    if (step.follow && !followerNear(task)) { toast(`Where did ${task.visitor.name} go? They need to be with you.`); SFX.nope(); continue; }
     if (step.inside && S.follower) { // e.g. the visitor must be standing inside the meeting room, not at the door
       const v = S.follower.npc;
-      if (tileAt(v.floor, v.x, v.y) !== step.inside) { toast(`Bring ${v.name} all the way into the meeting room first!`); continue; }
+      if (tileAt(v.floor, v.x, v.y) !== step.inside) { toast(`Bring ${v.name} all the way into the meeting room first!`); SFX.nope(); continue; }
     }
-    if (step.need && !hasItem(step.need, task)) { toast(`You need: ${step.need}.`); continue; }
-    if (step.give && S.hands.length >= CFG.HANDS) { toast('Your hands are full!'); continue; }
+    if (step.need && !hasItem(step.need, task)) { toast(`You need: ${step.need}.`); SFX.nope(); continue; }
+    if (step.give && S.hands.length >= CFG.HANDS) { toast('Your hands are full!'); SFX.nope(); continue; }
     if (step.give) S.hands.push({ name: step.give, task: task.id });
     if (step.fx) step.fx(task, hit.key);
     if (step.any) {
       task.remaining = task.remaining.filter((k) => k !== hit.key);
-      if (task.remaining.length) { toast(`${step.say} (${task.total - task.remaining.length}/${task.total})`, 1500); sparkle(); continue; }
+      if (task.remaining.length) { toast(`${step.say} (${task.total - task.remaining.length}/${task.total})`, 1500); sparkle(); SFX.partial(); continue; }
     }
     if (step.need) takeItem(step.need, task);
     finishStep(task, step);
@@ -703,9 +707,11 @@ function interact(hit, explicit) {
     S.foundNote = true;
     toast(SECRET_SANTA_NOTE, 6000, 'gift');
     burst('#ff8fb1');
+    SFX.secret();
     return;
   }
   if (!explicit) return;
+  SFX.select();
   if (hit.key === 'coats') { toast('The note is safe in your pocket. ♥', 1500); return; }
   if (hit.npc) {
     const n = hit.npc;
@@ -722,8 +728,8 @@ function interact(hit, explicit) {
 const phonePending = () => S.tasks.some((t) => t.steps[t.i] && t.steps[t.i].at === 'phone');
 function usePhone() {
   if (!S.running || S.over || S.userPaused) return;
-  if (phonePending()) interact({ key: 'phone' });
-  else toast('No calls to make right now. Enjoy the 3 seconds of peace.', 1500);
+  if (phonePending()) { SFX.phone(); interact({ key: 'phone' }); }
+  else { SFX.nope(); toast('No calls to make right now. Enjoy the 3 seconds of peace.', 1500); }
 }
 
 // ===================== Input =====================
@@ -771,6 +777,8 @@ const btnPhone = document.getElementById('btnPhone');
 function togglePause(force) {
   if (!S.running || S.over) return;
   S.userPaused = typeof force === 'boolean' ? force : !S.userPaused;
+  if (S.userPaused) { SFX.pause(); setTimeout(() => S.userPaused && audioPause(true), 160); }
+  else { audioPause(false); SFX.resume(); }
   document.getElementById('pauseScreen').classList.toggle('hidden', !S.userPaused);
   heldKeys.length = 0; dpadDir = null; input.run = false; input.a = false;
 }
@@ -781,6 +789,7 @@ function toggleMute() {
   SOUND.muted = !SOUND.muted;
   localStorage.setItem('maike-muted', SOUND.muted ? '1' : '0');
   btnMute.textContent = SOUND.muted ? '🔇' : '🔊';
+  audioApplyMute();
 }
 btnMute.textContent = SOUND.muted ? '🔇' : '🔊';
 document.getElementById('btnPause').addEventListener('pointerdown', (e) => { e.preventDefault(); togglePause(); });
@@ -790,7 +799,7 @@ document.getElementById('restartBtn').addEventListener('click', () => { document
 btnPhone.addEventListener('pointerdown', (e) => { e.preventDefault(); usePhone(); });
 
 // ===================== Update =====================
-let lastBump = { key: null, time: 0 };
+let lastBump = { key: null, time: 0 }, lastThud = 0;
 
 function changeFloor(to) {
   const arrive = to === 1 ? { x: STAIRS.down.x - 1, y: STAIRS.down.y, dir: 'left', stair: STAIRS.down }
@@ -799,6 +808,7 @@ function changeFloor(to) {
   Object.assign(S.p, { x: arrive.x, y: arrive.y, fx: arrive.x, fy: arrive.y, t: 1, dir: arrive.dir });
   if (S.follower) Object.assign(S.follower.npc, { floor: to, x: arrive.stair.x, y: arrive.stair.y }), Object.assign(S.follower, { fx: arrive.stair.x, fy: arrive.stair.y });
   S.fade = 1;
+  SFX.stairs(to === 1);
   document.getElementById('floorName').textContent = FLOORS[to].name;
 }
 
@@ -830,6 +840,7 @@ function updatePlayer(dtMs, now) {
   } else {
     const hit = hitAt(S.floor, nx, ny);
     if (hit && (lastBump.key !== hit.key || now - lastBump.time > 700)) { lastBump = { key: hit.key, time: now }; interact(hit); }
+    else if (!hit && now - lastThud > 320) { lastThud = now; SFX.bump(); }
   }
 }
 
@@ -853,6 +864,8 @@ function update(dt, now) {
     for (const k of pool) if (spawnTask(k)) { S.emUsed[k] = (S.emUsed[k] || 0) + 1; break; }
     S.nextEm = S.min + rand(lo, hi);
   }
+  // low mood: a soft heartbeat to raise the pressure
+  if (S.mood < 25 && (S.hbT = (S.hbT || 0) - dt) <= 0) { SFX.heartbeat(); S.hbT = 2.6; }
   // timed steps (e.g. the plumber working)
   for (const task of [...S.tasks]) {
     const step = task.steps[task.i];
@@ -915,6 +928,7 @@ function updateToast(dt) {
     if (S.toastChars < cur.msg.length) {
       S.toastChars = Math.min(cur.msg.length, S.toastChars + dt * TYPE_CPS);
       dtextEl.textContent = cur.msg.slice(0, Math.floor(S.toastChars));
+      if (cur.msg[Math.floor(S.toastChars)] !== ' ') SFX.text(cur.who);
     }
     S.toastT -= dt * 1000;
     if (S.toastT > 0) return;
@@ -937,6 +951,7 @@ const LOG_NAMES = { phone: '📱 New quest', tip: '💡 Tip', gift: '🎁 Secret
 function openLog() {
   if (!S.running || S.over) return;
   S.userPaused = true;
+  audioPause(true);
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   document.getElementById('logList').innerHTML = S.log.length
     ? S.log.slice().reverse().map((l) => `<div class="logItem"><span class="lt">${l.time}</span> <b>${esc(LOG_NAMES[l.who] || l.who)}</b><br>${esc(l.msg)}</div>`).join('')
@@ -946,6 +961,7 @@ function openLog() {
 function closeLog() {
   document.getElementById('logScreen').classList.add('hidden');
   S.userPaused = false;
+  audioPause(false);
   heldKeys.length = 0; dpadDir = null; input.a = false;
 }
 document.getElementById('btnLog').addEventListener('pointerdown', (e) => { e.preventDefault(); openLog(); });
@@ -1157,6 +1173,7 @@ function renderHud() {
 // ===================== Flow =====================
 function endGame(won) {
   S.over = true;
+  jingle(won ? 'win' : 'lose');
   const st = S.stats;
   let title;
   if (!won) title = 'The office descends into chaos';
@@ -1182,13 +1199,17 @@ function startGame(skipTour) {
   document.getElementById('pauseScreen').classList.add('hidden');
   document.getElementById('logScreen').classList.add('hidden');
   resize();
+  audioInit(); audioPause(false); SFX.start(); musicStart('day'); // the Start tap unlocks audio
   if (skipTour === true) toast('09:00. Good morning, Maike! Coffee first? No time.', 2500);
   else startTask('tutorial');
 }
 document.getElementById('startBtn').addEventListener('click', () => startGame(false));
 document.getElementById('skipBtn').addEventListener('click', () => startGame(true));
 document.getElementById('againBtn').addEventListener('click', () => startGame(true));
-document.addEventListener('visibilitychange', () => { if (S) S.paused = document.hidden; });
+document.addEventListener('visibilitychange', () => {
+  if (S) S.paused = document.hidden;
+  audioPause(document.hidden || (S && S.userPaused));
+});
 
 S = newState();
 resize();
