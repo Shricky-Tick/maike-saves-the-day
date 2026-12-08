@@ -182,16 +182,15 @@ const RESIDENT_LINES = [
   'Is the Wi-Fi slow or is it me?', 'Can I book the meeting room for... always?', 'You look busy. Want a coffee? No? OK.',
   'Do you know a good Späti around here?', 'I finally fixed my bug! Well... it fixed itself.', 'Is it Friday yet?',
   'Is it cold outside, or is it just Berlin?', 'Have you tried the bakery on the corner? Life-changing Franzbrötchen.',
-  'My plant is thriving. I think it likes it here too.', 'I came for the Wi-Fi. I stayed for the community.',
+  'My plant is thriving. I think it likes it here too.',
   'I had three meetings today that could have been emails.', 'Any tips for a good Weihnachtsmarkt this year?',
   'I brought cookies. They are in the kitchen. Shh, tell everyone.', 'This office has the best chandelier in Berlin.',
   "I'm learning German. Ich bin... sehr busy!", 'Is it too early for Glühwein?', 'Remember to take a break too, Maike!',
-  'You always know where everything is. How do you do it?', 'My laptop is making a new noise. Is that normal?',
+  'My laptop is making a new noise. Is that normal?',
   'I think I left an umbrella here in 2024. Is it still in the lost & found?', 'I just had the best focus session of my life.',
   'Any podcast recommendations? I have run out.', 'I tried a new lunch place. Ask me about it. Please.',
   'Did you know the chandelier has 48 bulbs? I counted. I was procrastinating.',
-  "The U-Bahn was on time today. I'm still in shock.", 'Do you think it will snow this year?',
-  'I love it here. Have I told you that? I love it here.',
+  'The U9 works at Güntzelstraße again... Do you think they will ever finish?', 'Do you think it will snow this year?',
 ];
 // Lines that only make sense at certain moments of the day
 function contextLines() {
