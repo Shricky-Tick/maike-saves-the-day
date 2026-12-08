@@ -30,8 +30,9 @@ function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
 // Which chars count as "wall" for wall-face logic
 const WALLISH = new Set(['#', ' ', '1', '2', '3', '4', 'A']);
 
-function floorKind(f, ch) {
+function floorKind(f, ch, x, y) {
   if (ch === 'm' || ch === 'd' || ch === 'X') return 'carpet';
+  if (f === 1 && x <= 11 && y >= 12) return 'kitchen';
   if (f === 1) return 'wood';
   return 'concrete';
 }
@@ -43,6 +44,9 @@ function drawFloor(c, ox, oy, kind, x, y) {
     R(c, ox, oy + 7, 16, 1, C.woodLine); R(c, ox, oy + 15, 16, 1, C.woodLine);
     R(c, ox + ((off + 4) % 16), oy, 1, 7, C.woodLine); R(c, ox + ((off + 12) % 16), oy + 8, 1, 7, C.woodLine);
     R(c, ox, oy, 16, 1, C.woodHi);
+  } else if (kind === 'kitchen') {
+    R(c, ox, oy, 16, 16, '#f4efe4');
+    R(c, ox, oy, 8, 8, '#d9e8f0'); R(c, ox + 8, oy + 8, 8, 8, '#d9e8f0');
   } else if (kind === 'carpet') {
     R(c, ox, oy, 16, 16, C.carpet);
     for (let i = 0; i < 4; i++) R(c, ox + 2 + i * 4, oy + 2 + (i % 2) * 6, 1, 1, C.carpetDot), R(c, ox + 4 + i * 4, oy + 10 - (i % 2) * 4, 1, 1, C.carpetDot);
@@ -114,7 +118,7 @@ function drawTile(c, f, x, y) {
     }
     return;
   }
-  drawFloor(c, ox, oy, floorKind(f, ch), x, y);
+  drawFloor(c, ox, oy, floorKind(f, ch, x, y), x, y);
   if (ch === 'Y' || ch === 'C') drawRug(c, f, x, y, ox, oy); // the armchairs and couch sit on the rug
   const nb = (chars) => neighbours(f, x, y, chars);
   switch (ch) {
@@ -142,11 +146,17 @@ function drawTile(c, f, x, y) {
       break;
     }
     case 'd': R(c, ox + 2, oy + 4, 12, 8, '#c9a77a'); R(c, ox + 3, oy + 5, 10, 6, '#d9bb8f'); break; // door mat
-    case 'U': case 'V': { // stairs
+    case 'V': case 'v': { // stairs arriving from the east upstairs
+      for (let i = 0; i < 4; i++) { R(c, ox + i * 4, oy, 4, 16, i % 2 ? '#8f7c6c' : '#a8927f'); R(c, ox + i * 4 + 3, oy, 1, 16, '#6e5d50'); }
+      R(c, ox, oy, 16, 2, C.dark); R(c, ox, oy + 14, 16, 2, C.dark);
+      if (ch === 'V') { c.fillStyle = C.white; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('▼', ox + 8, oy + 8); }
+      break;
+    }
+    case 'U': { // stairs
       for (let i = 0; i < 4; i++) { R(c, ox, oy + i * 4, 16, 4, i % 2 ? '#8f7c6c' : '#a8927f'); R(c, ox, oy + i * 4 + 3, 16, 1, '#6e5d50'); }
       R(c, ox, oy, 2, 16, C.dark); R(c, ox + 14, oy, 2, 16, C.dark);
       c.fillStyle = C.white; c.font = 'bold 7px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(ch === 'U' ? '▲' : '▼', ox + 8, oy + 8);
+      c.fillText('▲', ox + 8, oy + 8);
       break;
     }
     case 'T': { // work tables with laptops and mugs
@@ -166,8 +176,8 @@ function drawTile(c, f, x, y) {
     case 'D': case 'R': { // reception desk (Maike's)
       block(c, ox, oy, nb(['D', 'R']), C.deskWood, C.deskWoodDk, C.deskWoodHi);
       if (ch === 'R') { R(c, ox + 4, oy + 4, 8, 5, C.outline); R(c, ox + 5, oy + 5, 6, 3, C.dark); R(c, ox + 6, oy + 2, 1, 3, C.outline); R(c, ox + 9, oy + 2, 1, 3, C.outline); }
-      else if (x === 19 && y === 4) { R(c, ox + 3, oy + 2, 10, 7, C.outline); R(c, ox + 4, oy + 3, 8, 5, C.screen); R(c, ox + 7, oy + 9, 2, 2, C.outline); }
-      else if (x === 20 && y === 5) { R(c, ox + 4, oy + 5, 3, 3, '#ffd36e'); R(c, ox + 8, oy + 4, 4, 4, '#ff9fb8'); } // sticky notes
+      else if (x === 20 && y === 11) { R(c, ox + 3, oy + 2, 10, 7, C.outline); R(c, ox + 4, oy + 3, 8, 5, C.screen); R(c, ox + 7, oy + 9, 2, 2, C.outline); }
+      else if (x === 21 && y === 12) { R(c, ox + 4, oy + 5, 3, 3, '#ffd36e'); R(c, ox + 8, oy + 4, 4, 4, '#ff9fb8'); } // sticky notes
       break;
     }
     case 'P': { // printer table + printer
@@ -179,8 +189,9 @@ function drawTile(c, f, x, y) {
     case 'C': { // green couch facing the room (back towards the window)
       const n = nb(['C']);
       block(c, ox, oy, n, C.green, C.greenDk, C.greenHi);
-      R(c, ox + 10, oy + (n.n ? 0 : 1), 5, 16 - (n.n ? 0 : 1) - (n.s ? 0 : 3), C.greenDk); // backrest
-      if (n.n) R(c, ox + 1, oy, 9, 1, C.greenDk); // cushion seam
+      const backWest = WALLISH.has(tileAt(f, x - 1, y));
+      R(c, ox + (backWest ? 1 : 10), oy + (n.n ? 0 : 1), 5, 16 - (n.n ? 0 : 1) - (n.s ? 0 : 3), C.greenDk); // backrest
+      if (n.n) R(c, ox + (backWest ? 6 : 1), oy, 9, 1, C.greenDk); // cushion seam
       break;
     }
     case 'Y': { // mustard armchair
@@ -242,6 +253,20 @@ function drawTile(c, f, x, y) {
     }
     case 'Q': { // cupboard
       R(c, ox, oy + 1, 16, 14, C.outline); R(c, ox + 1, oy + 2, 14, 12, C.tableWood); R(c, ox + 8, oy + 2, 1, 12, C.tableWoodDk); R(c, ox + 6, oy + 7, 1, 2, C.white); R(c, ox + 10, oy + 7, 1, 2, C.white);
+      break;
+    }
+    case 'L': { // bookshelf with colourful books
+      const n = nb(['L']);
+      block(c, ox, oy, n, '#7a5a44', '#5e4433', '#94705a');
+      const cols = ['#ff8fb1', '#7fd3ff', '#ffe08a', '#9fe0c0', '#c9a8ff', '#ff9f80'];
+      for (let i = 0; i < 6; i++) { const h = hash(x, i, 7); R(c, ox + 1 + i * 2 + (i > 2 ? 1 : 0), oy + 3 + (h % 3), 2, 7 - (h % 3), cols[(h >> 3) % 6]); }
+      break;
+    }
+    case 'g': { // the green armchair, standing at an angle
+      R(c, ox + 3, oy + 13, 10, 3, C.shadow);
+      c.fillStyle = C.outline; c.beginPath(); c.moveTo(ox + 8, oy + 1); c.lineTo(ox + 15, oy + 8); c.lineTo(ox + 8, oy + 15); c.lineTo(ox + 1, oy + 8); c.closePath(); c.fill();
+      c.fillStyle = C.green; c.beginPath(); c.moveTo(ox + 8, oy + 3); c.lineTo(ox + 13, oy + 8); c.lineTo(ox + 8, oy + 13); c.lineTo(ox + 3, oy + 8); c.closePath(); c.fill();
+      R(c, ox + 6, oy + 5, 3, 1, C.greenHi);
       break;
     }
     case 'k': block(c, ox, oy, nb(['k']), C.bigWood, C.bigWoodDk, C.bigWoodHi); break;

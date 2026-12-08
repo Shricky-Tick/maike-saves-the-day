@@ -10,9 +10,21 @@ The game opens from a QR code, so it is **phone first**. It is also playable on 
 - Phase 1 (now): coloured squares only, so we can tune the mechanics. Phase 2: pixel sprites (Maike: blonde pixie cut, slim face), office tiles taken from the photos (mustard chairs, green couch, chandelier, big wooden table, concrete floor, ochre wall, big window).
 
 ## The office (two maps)
-**Ground floor** (from the sketch and photos): entrance and big window on the east side, green couch and mustard chairs by the window, reception desk with the router, printer table with the stairs above it, three rows of work tables, a big wooden table, standing desks along the south wall, a meeting room in the south-west, and a corridor to the W.C. and storage cupboard.
-**Upstairs**: kitchen at the back (fridge, coffee machine, sink, dishwasher, tea and snack cupboard), more tables, and one poster wall.
-Walking onto the stairs switches maps with a quick fade, like doors in classic handheld RPGs.
+Built from Gabriele's floor-plan sketches (Dec 8), so Maike can find her way around.
+**Ground floor**:
+- Entrance in the top-right nook, big window along the east wall, persian rug with mustard armchairs and the green couch against the window.
+- Printer table at the top with the stairs starting just to its right.
+- Three work tables, plus the two joined tables: the big brunch table on top and Maike's desk (with the router) below it. The chandelier hangs nearby.
+- Glass meeting room in the south-west, standing desks along the south wall.
+- **Supplies room** through the door in the top-left of the north wall.
+- **W.C.**: down the corridor in the bottom-left corner, then left.
+
+**Upstairs**:
+- Stairs arrive top-right. Long table row along the north wall, a second row with the bookshelf.
+- Couch and an angled green armchair. Fixed desks on the east wall: **Frank** and **Juan-Claude** always sit there.
+- A corridor on the west side with the coffee machine, then the **kitchen** in the bottom-left (fridge, cupboard, sink, dishwasher). The door to the main room is at the bottom.
+
+Walking onto the stairs switches maps with a quick fade.
 
 ## Core loop
 - One work day, 09:00 to 18:00, takes about 6 minutes of real time (1 in-game hour = 40 s).

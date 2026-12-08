@@ -27,33 +27,49 @@ const NPC_COLORS = ['#e57373', '#64b5f6', '#81c784', '#ffb74d', '#ba68c8', '#4db
 const TASK_COLORS = ['#ff8fb1', '#7fd3ff', '#ffc46b', '#c9a8ff', '#8fe3b0', '#ffe08a', '#ff9f80', '#b6f07a'];
 
 // ===================== Maps =====================
+// Ground floor, from Gabriele's corrected sketch: supplies room top-left (door in the north wall),
+// W.C. down the corridor at the bottom-left then left, stairs start right of the printer.
 const GROUND = [
-  '####AA####1#######2#######',
-  '#p.............PPU......H#',
-  '#.TT..TT..TT.............E',
-  '#.TT..TT..TT...........5.#',
-  '#.TT..TT..TT.......DDR...#',
-  '#.TT..TT..TT.......DDDrYCW',
-  '#......6...........DDDrYCW',
-  '3.........BBBB........rYCW',
-  '#.........BBBB.......7...W',
-  '#MMMMMdMMM...............#',
-  '#mmmmmmmmM...............#',
-  '#mXXXXmmmM...............#',
-  '#mXXXXmmmM..sss..sss..ss.#',
-  '#mmmmmmmmM...............#',
-  '##########.###############',
-  '        #G.K#             ',
-  '        #####             ',
+  '##########                      ',
+  '#.KKKKKK.#                      ',
+  '#........#                      ',
+  '#p.......#                      ',
+  '#######_###AA##1#######2########',
+  '     #p............PPPU.......H#',
+  '     #....TT.TT.TT.........5...#',
+  '     #....TT.TT.TT...........E##',
+  '     #....TT.TT.TT...........W  ',
+  '     #....TT.TT.TT..BBB...rYCW  ',
+  '     3..............BBB...rYCW  ',
+  '     #......6.......DDR...rYCW  ',
+  '     #..MdMMMMMM....DDD......W  ',
+  '     #..MmmXXXmM........7....W  ',
+  '     #..MmmXXXmM.............W  ',
+  '     #..MmmmmmmMsss.sss.sss..#  ',
+  ' ######_######################  ',
+  ' ####G..#                       ',
+  ' #####..#                       ',
+  ' ########                       ',
 ];
+// Upstairs: stairs arrive top-right, kitchen bottom-left behind the door, coffee in the corridor,
+// bookshelf, couch + green armchair, Frank's and Juan-Claude's fixed desks on the east wall.
 const UPSTAIRS = [
-  '##########4#########',
-  '#V.......#FFOSZQ..p#',
-  '#........#........8#',
-  '#.TT..TT.....kk....#',
-  '#.TT..TT.....kk....#',
-  '#..................#',
-  '####################',
+  '        ################4##  ',
+  '        #p..#TTTTTTTTTT...#  ',
+  '        #...#.............Vvv',
+  '        #...#.............#  ',
+  '        #...#.............#  ',
+  '        #...#TTTTTTTTTT..T#  ',
+  '        #...#LLLLLLTTTT..T#  ',
+  '        #...#............T#  ',
+  '        #...#.............#  ',
+  '        #...#C...........T#  ',
+  '        #...#C.....8.....T#  ',
+  '#########..O#C..g.........#  ',
+  '#FFQQ.......#............T#  ',
+  '#...........#............T#  ',
+  '#....SZZ...._....sss......#  ',
+  '###########################  ',
 ];
 const FLOORS = [{ name: 'Ground floor', map: GROUND }, { name: 'Upstairs', map: UPSTAIRS }];
 
@@ -63,6 +79,8 @@ const LEGEND = {
   '.': { color: '#9c978e' },
   'm': { color: '#7f88aa' }, 'r': { color: '#b4505a' },
   'A': { solid: 1, color: '#6b5d4f', spot: 'art' }, 'd': { color: '#7f88aa' },
+  '_': { color: '#cfc8bd' }, 'v': { solid: 1, color: '#a8927f' },
+  'L': { solid: 1, color: '#7a5a44', spot: 'bookshelf' }, 'g': { solid: 1, color: '#6fb07a', spot: 'chair' },
   'M': { solid: 1, color: '#3b4a8c' },
   'W': { solid: 1, color: '#bfe3f2' },
   'U': { color: '#2b2b2b', stairs: 1, code: '▲' },
@@ -111,7 +129,8 @@ const SPOTS = {
   plant: { label: 'Plant', flavor: ['A very large plant. Thriving.'] },
   chair: { label: 'Yellow chair', flavor: ['A mustard armchair. Iconic.'] },
   coats: { label: 'Coat rack', flavor: ['Seventeen coats. Eleven residents.'] },
-  storage: { label: 'Storage', flavor: ['Mops, bulbs, tea, mysteries.'] },
+  storage: { label: 'Supplies room', flavor: ['Your supplies room. Perfectly labelled. Nobody else understands the system.'] },
+  bookshelf: { label: 'Bookshelf', flavor: ['Design books, a ukulele and one mysterious board game.'] },
   wc: { label: 'W.C.', flavor: ['Occupied.'] },
   fridge: { label: 'Fridge', flavor: ['Mostly oat milk.'] },
   coffee: { label: 'Coffee machine', flavor: ['Brrrrzzzzt.'] },
@@ -137,7 +156,9 @@ const SPECIAL_LINES = {};
 const SECRET_SANTA_NOTE = 'There is a note tucked in a coat pocket: "Merry Christmas, Maike! Thank you for making this place feel like home. Your Secret Santa"';
 
 // Seats: [floor, x, y]
-const SEATS = [[0, 1, 3], [0, 4, 4], [0, 5, 2], [0, 8, 3], [0, 9, 5], [0, 12, 4], [0, 12, 11], [0, 17, 11], [0, 14, 8], [1, 4, 4], [1, 12, 3]];
+const SEATS = [[0, 9, 7], [0, 18, 8], [0, 19, 10], [0, 17, 14], [0, 21, 14], [0, 14, 11], [1, 15, 4], [1, 20, 7], [1, 18, 2]];
+// Residents with a fixed desk (from the upstairs sketch)
+const FIXED_SEATS = { Frank: [1, 24, 9], 'Juan-Claude': [1, 24, 12] };
 
 // ===================== Helpers =====================
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -163,13 +184,17 @@ FLOORS.forEach((fl, f) => fl.map.forEach((row, y) => [...row].forEach((ch, x) =>
 let S; // whole game state
 function newState() {
   const seats = shuffle(SEATS);
-  const npcs = RESIDENTS.map((name, i) => ({ name, kind: 'resident', floor: seats[i][0], x: seats[i][1], y: seats[i][2], color: NPC_COLORS[i], look: i, hidden: false }));
+  let si = 0;
+  const npcs = RESIDENTS.map((name, i) => {
+    const seat = FIXED_SEATS[name] || seats[si++];
+    return { name, kind: 'resident', floor: seat[0], x: seat[1], y: seat[2], color: NPC_COLORS[i], look: i, hidden: false };
+  });
   return {
     running: false, over: false, paused: false,
     min: 0,                                    // in-game minutes since 09:00
     mood: CFG.MOOD_START,
     floor: 0,
-    p: { x: 18, y: 5, fx: 18, fy: 5, t: 1, dir: 'left' },
+    p: { x: 23, y: 11, fx: 23, fy: 11, t: 1, dir: 'left' },
     follower: null,                            // {task, npc, fx, fy}
     npcs, hands: [], tasks: [],
     posterState: { poster1: 'old', poster2: 'old', poster3: 'old', poster4: 'old' },
@@ -236,7 +261,7 @@ const TASKS = {
     return {
       kind: 'chore', title: 'Cinema night is tonight! Time to set it up.', duration: 150,
       steps: [
-        { at: 'storage', give: 'projector', hint: 'Get the projector from storage', say: 'Projector found.' },
+        { at: 'storage', give: 'projector', hint: 'Get the projector from the supplies room', say: 'Projector found.' },
         { at: 'couch', need: 'projector', hint: 'Set up the couch corner', say: 'Projector set up. Picture: perfect.' },
         { at: 'desk', hint: 'Announce it in the community chat', say: 'Announced: Cinema night, 19:00. Fourteen 🍿 reactions.' },
       ],
@@ -541,7 +566,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 let lastBump = { key: null, time: 0 };
 
 function changeFloor(to) {
-  const arrive = to === 1 ? { x: STAIRS.down.x + 1, y: STAIRS.down.y, dir: 'right', stair: STAIRS.down }
+  const arrive = to === 1 ? { x: STAIRS.down.x - 1, y: STAIRS.down.y, dir: 'left', stair: STAIRS.down }
                           : { x: STAIRS.up.x, y: STAIRS.up.y + 1, dir: 'down', stair: STAIRS.up };
   S.floor = to;
   Object.assign(S.p, { x: arrive.x, y: arrive.y, fx: arrive.x, fy: arrive.y, t: 1, dir: arrive.dir });
@@ -720,7 +745,7 @@ function render(now) {
   people.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
 
   // the chandelier hangs above everyone on the ground floor
-  if (S.floor === 0) drawChandelier(ctx, 16 * T + 8, 6 * T + 4, now, !S.darkness);
+  if (S.floor === 0) drawChandelier(ctx, 24 * T + 8, 8 * T + 4, now, !S.darkness);
 
   // sparkles and hearts
   for (const pt of S.particles) {
