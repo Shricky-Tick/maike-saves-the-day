@@ -178,6 +178,7 @@ const RESIDENT_LINES = [
 const SPECIAL_LINES = {};
 // Per-person look tweaks so real people are recognisable
 const NPC_STYLES = {
+  Plumber: { look: ['#5a3b2a', '#43291c', '#e8bf98', '#cf9e78'], cap: ['#d0433a', '#a3302a'] },
   'Juan-Claude': { look: ['#7a5232', '#5e3e25', '#f6d2b8', '#e3ad94'], cap: ['#3d5a80', '#2c4361'] },
   Gabriele: { look: ['#6b4a32', '#523823', '#f4d0b6', '#e0ad93'] },   // white, brown hair
   Charlotte: { look: ['#f2db8f', '#d6bb68', '#f8dcc8', '#e9bca4'] },  // Swedish, blonde
@@ -398,12 +399,16 @@ const TASKS = {
   },
   wc() {
     return {
-      kind: 'emergency', title: 'The W.C. is flooding! Residents are being very brave about it.', duration: 160,
+      kind: 'emergency', title: 'The W.C. is flooding! Residents are being very brave about it.', duration: 170,
+      onEnd(t) { if (t.visitor) sendAway(t.visitor); }, // the plumber walks out on their own
       steps: [
-        { at: 'phone', hint: '📱 Call the plumber', say: 'Plumber called. They are on the way.' },
-        { at: 'wc', hint: 'Close off the W.C.', say: 'Your official OUT OF ORDER sign goes up. Crisis contained.' },
-        { at: 'entry', hint: 'Let the plumber in', say: 'The plumber arrives: "You did everything right."' },
+        { at: 'phone', hint: '📱 Call the plumber', say: 'Plumber called. They are on their way!',
+          fx: (t) => { t.visitor = spawnVisitor('Plumber'); if (t.visitor) t.visitor.color = '#3d6fb6'; } },
+        { at: 'visitor', hint: 'Let the plumber in', say: "Plumber: Hallo! Where's the emergency?", fx: (t) => startFollow(t) },
+        { at: 'wc', follow: true, hint: 'Take the plumber to the W.C.', say: 'Plumber: Leave it to me. *clank, clank*', fx: (t) => plumberStartWork(t) },
+        { wait: 7, hint: 'The plumber is fixing it…', say: 'Plumber: All fixed! Tschüss!' },
       ],
+      doneMsg: 'The W.C. works again. Crisis handled like a pro.',
     };
   },
   charger() {
@@ -421,7 +426,11 @@ const TASKS = {
     return {
       kind: 'emergency', title: 'The tedee app is being cruel to Bruno again. He is stuck outside, face against the glass.', duration: 90,
       onStart() { S.npcs.find((n) => n.name === 'Bruno').hidden = true; return true; },
-      onEnd() { S.npcs.find((n) => n.name === 'Bruno').hidden = false; },
+      onEnd(t, ok) {
+        const b = S.npcs.find((n) => n.name === 'Bruno');
+        b.hidden = false;
+        if (ok) walkInToDesk(b); // we see him come in and sit down at a free desk
+      },
       steps: [{ at: 'entry', hint: 'Let Bruno in manually', say: 'You open the door the old-fashioned way. Take that, tedee. Bruno is saved.' }],
     };
   },
@@ -495,17 +504,26 @@ function startTask(key) {
   return true;
 }
 
+function finishStep(task, step) {
+  toast(step.say, 2000);
+  sparkle();
+  task.i++;
+  if (task.i >= task.steps.length) endTask(task, true);
+  else initStep(task);
+}
+
 function initStep(task) {
   const step = task.steps[task.i];
   if (step && step.any) { task.remaining = [...step.any]; task.total = step.any.length; }
   if (step && step.tip) toast(step.tip, 4500, 'tip');
+  if (step && step.wait) task.waitT = step.wait; // timed step: completes by itself
 }
 
 function endTask(task, ok) {
   S.tasks = S.tasks.filter((t) => t !== task);
   S.hands = S.hands.filter((it) => it.task !== task.id);
   if (S.follower && S.follower.task === task) S.follower = null;
-  if (task.onEnd) task.onEnd(task);
+  if (task.onEnd) task.onEnd(task, ok);
   S.releaseT = CFG.RELEASE_GAP; // a little breather before the next queued quest
   if (task.tutorial) S.tutorial = false;
   if (ok) {
@@ -524,7 +542,8 @@ function endTask(task, ok) {
 
 function currentTargets(task) {
   const step = task.steps[task.i];
-  return step.any ? task.remaining : [step.at];
+  if (step.any) return task.remaining;
+  return step.at ? [step.at] : []; // timed 'wait' steps have no target
 }
 
 // Where is a target key? returns {f,x,y} or null
@@ -549,19 +568,89 @@ function walkable(f, x, y) {
   if (legendAt(f, x, y).solid) return false;
   return !npcAt(f, x, y);
 }
-function spawnVisitor(name) {
-  // nearest free floor tile to the entrance
+function freeTileNearEntry() {
   const e = SPOT_TILES.entry[0];
   const cands = [];
   for (let y = 0; y < GROUND.length; y++) for (let x = 0; x < GROUND[0].length; x++) {
     if (walkable(0, x, y) && LEGEND[tileAt(0, x, y)] && !legendAt(0, x, y).stairs && !(S.floor === 0 && S.p.x === x && S.p.y === y)) cands.push({ x, y, d: Math.abs(x - e.x) + Math.abs(y - e.y) });
   }
   cands.sort((a, b) => a.d - b.d);
-  if (!cands.length) return null;
-  const n = { name, kind: 'visitor', floor: 0, x: cands[0].x, y: cands[0].y, color: '#b8c4d6', look: Math.floor(Math.random() * 8), hidden: false };
+  return cands[0] || null;
+}
+// A resident comes in through the entrance and walks to a free ground-floor desk.
+function walkInToDesk(n) {
+  const start = freeTileNearEntry();
+  const free = SEATS.filter(([f, x, y]) => f === 0 && !S.npcs.some((m) => m !== n && !m.hidden && m.floor === 0 && m.x === x && m.y === y));
+  if (!start || !free.length) return;
+  const [, sx, sy, sdir] = pick(free);
+  Object.assign(n, { floor: 0, x: start.x, y: start.y, dir: 'left', walking: true, stepT: 0.4, walkTo: { x: sx, y: sy, dir: sdir } });
+}
+function spawnVisitor(name) {
+  // nearest free floor tile to the entrance
+  const c = freeTileNearEntry();
+  if (!c) return null;
+  const n = { name, kind: 'visitor', floor: 0, x: c.x, y: c.y, color: '#b8c4d6', look: Math.floor(Math.random() * 8), hidden: false };
   S.npcs.push(n);
   return n;
 }
+// The plumber stops following and works next to the W.C. (on a free tile next to Maike)
+function plumberStartWork(task) {
+  const n = task.visitor;
+  if (S.follower && S.follower.npc === n) S.follower = null;
+  const wc = SPOT_TILES.wc[0];
+  const spots = [[wc.x + 1, wc.y + 1], [wc.x + 2, wc.y + 1], [wc.x + 2, wc.y], [wc.x + 1, wc.y]];
+  for (const [x, y] of spots) {
+    if (walkable(wc.f, x, y) && !(S.floor === wc.f && S.p.x === x && S.p.y === y)) { Object.assign(n, { floor: wc.f, x, y, dir: 'left' }); break; }
+  }
+  n.working = true;
+}
+// Send an NPC out through the entrance on foot; they disappear once they reach the door.
+function sendAway(n) {
+  if (!S.npcs.includes(n)) return;
+  if (S.follower && S.follower.npc === n) S.follower = null;
+  n.working = false; n.walking = true; n.stepT = 0.6; // short pause before heading out
+}
+function nextStepToward(n, goals) {
+  // BFS on the NPC's floor; Maike's tile counts as blocked (they wait politely)
+  const key = (x, y) => x + ',' + y;
+  const isGoal = (x, y) => goals.some((g) => g.x === x && g.y === y);
+  const prev = new Map([[key(n.x, n.y), null]]);
+  const q = [[n.x, n.y]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    if (isGoal(x, y)) {
+      let cur = key(x, y), p;
+      while ((p = prev.get(cur)) && p !== key(n.x, n.y)) cur = p;
+      return cur.split(',').map(Number);
+    }
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (prev.has(k) || !walkable(n.floor, nx, ny) || legendAt(n.floor, nx, ny).stairs) continue;
+      if (S.floor === n.floor && S.p.x === nx && S.p.y === ny) continue;
+      prev.set(k, key(x, y)); q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+function updateWalkers(dt) {
+  for (const n of [...S.npcs]) {
+    if (!n.walking) continue;
+    if (n.mt !== undefined && n.mt < 1) n.mt = Math.min(1, n.mt + dt * 1000 / CFG.STEP_MS);
+    if ((n.stepT -= dt) > 0) continue;
+    n.stepT = CFG.STEP_MS / 1000;
+    const e = SPOT_TILES.entry[0];
+    if (n.walkTo) { // walking to a desk: settle down on arrival
+      if (n.x === n.walkTo.x && n.y === n.walkTo.y) { n.dir = n.walkTo.dir; n.walking = false; delete n.walkTo; continue; }
+    }
+    const goals = n.walkTo ? [n.walkTo] : Object.values(DIRS).map(([dx, dy]) => ({ x: e.x + dx, y: e.y + dy }));
+    if (!n.walkTo && n.floor === e.f && goals.some((g) => g.x === n.x && g.y === n.y)) { S.npcs = S.npcs.filter((m) => m !== n); continue; } // out the door
+    const nxt = nextStepToward(n, goals);
+    if (!nxt) continue; // blocked for now, try again next tick
+    n.dir = nxt[0] > n.x ? 'right' : nxt[0] < n.x ? 'left' : nxt[1] > n.y ? 'down' : 'up';
+    Object.assign(n, { mfx: n.x, mfy: n.y, mt: 0, x: nxt[0], y: nxt[1] });
+  }
+}
+
 function startFollow(task) {
   const n = task.visitor;
   S.follower = { task, npc: n, fx: n.x, fy: n.y };
@@ -591,7 +680,7 @@ function interact(hit, explicit) {
     if (!keys.includes(hit.key)) continue;
     if (hit.key === 'visitor' && hit.npc !== task.visitor) continue;
     acted = true;
-    if (hit.key === 'visitor' && S.follower && S.follower.task !== task) { toast("You're already giving a tour! One at a time."); continue; }
+    if (hit.key === 'visitor' && S.follower && S.follower.task !== task) { toast("You're already showing someone around! One at a time."); continue; }
     if (step.follow && !followerNear(task)) { toast(`Where did ${task.visitor.name} go? They need to be with you.`); continue; }
     if (step.inside && S.follower) { // e.g. the visitor must be standing inside the meeting room, not at the door
       const v = S.follower.npc;
@@ -606,11 +695,7 @@ function interact(hit, explicit) {
       if (task.remaining.length) { toast(`${step.say} (${task.total - task.remaining.length}/${task.total})`, 1500); sparkle(); continue; }
     }
     if (step.need) takeItem(step.need, task);
-    toast(step.say, 2000);
-    sparkle();
-    task.i++;
-    if (task.i >= task.steps.length) endTask(task, true);
-    else initStep(task);
+    finishStep(task, step);
   }
   if (acted) return;
   if (hit.key === 'coats' && !S.foundNote) {
@@ -624,7 +709,8 @@ function interact(hit, explicit) {
   if (hit.key === 'coats') { toast('The note is safe in your pocket. ♥', 1500); return; }
   if (hit.npc) {
     const n = hit.npc;
-    if (n.kind === 'visitor') toast(`${n.name}: Just looking around!`);
+    if (n.name === 'Plumber') toast(n.walking ? 'Plumber: Tschüss! Call me anytime.' : 'Plumber: Busy busy! *clank*');
+    else if (n.kind === 'visitor') toast(`${n.name}: Just looking around!`);
     else toast(`${n.name}: ${pick(SPECIAL_LINES[n.name] || RESIDENT_LINES)}`);
   } else {
     const sp = SPOTS[hit.key];
@@ -767,6 +853,12 @@ function update(dt, now) {
     for (const k of pool) if (spawnTask(k)) { S.emUsed[k] = (S.emUsed[k] || 0) + 1; break; }
     S.nextEm = S.min + rand(lo, hi);
   }
+  // timed steps (e.g. the plumber working)
+  for (const task of [...S.tasks]) {
+    const step = task.steps[task.i];
+    if (step && step.wait && (task.waitT -= dt) <= 0) finishStep(task, step);
+  }
+  updateWalkers(dt);
   // timers and mood
   if (!S.tasks.length) S.mood = Math.min(100, S.mood + dt * CFG.CALM_REGEN);
   for (const task of [...S.tasks]) {
@@ -917,6 +1009,8 @@ function render(now) {
       if (n.x !== fo.fx || n.y !== fo.fy) dir = n.x > fo.fx ? 'right' : n.x < fo.fx ? 'left' : n.y > fo.fy ? 'down' : 'up';
       n.dir = dir;
     }
+    if (n.walking && n.mt !== undefined && n.mt < 1) { x = (n.mfx + (n.x - n.mfx) * n.mt) * T; y = (n.mfy + (n.y - n.mfy) * n.mt) * T; moving = true; dir = n.dir; }
+    if (n.working && Math.random() < 0.08) S.particles.push({ x: x + 2, y: y + 6, vx: rand(-14, 4), vy: rand(-22, -10), life: 0.4, max: 0.4, heart: false, color: '#9fd8ef' });
     const bob = moving ? 0 : (Math.floor(now / 500 + n.look * 0.37) % 2);
     people.push({ y, draw: () => { shadow(x, y); ctx.drawImage(npcSprites(n.kind + ':' + n.name, n.look, n.color, NPC_STYLES[n.name])[dir], Math.round(x), Math.round(y) - 1 - bob); } });
   }
@@ -1049,7 +1143,7 @@ function renderHud() {
     const step = t.steps[t.i];
     let hint = step.hint;
     if (step.any) hint += ': ' + step.any.map((k) => (t.remaining.includes(k) ? '○ ' : '✓ ') + targetLabel(k, t)).join(' · '); // checklist
-    else {
+    else if (step.at) {
       const pos = targetPos(step.at, t);
       hint += ' → ' + targetLabel(step.at, t) + (pos && pos.f !== S.floor ? (pos.f === 1 ? ' (upstairs)' : ' (downstairs)') : '');
     }

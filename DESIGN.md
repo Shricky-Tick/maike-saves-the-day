@@ -78,9 +78,9 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 | Fork in the socket (Peter) | lights go out (dark screen) → reset the fuse box in the supplies closet |
 | Lamp went pop | a bulb from the supplies closet → fix that one lamp (it is drawn dark) |
 | Wi-Fi down | rescue the router |
-| W.C. flooding | 📱 call the plumber → close off the W.C. → let the plumber in at the entrance |
+| W.C. flooding | 📱 call the plumber → let the plumber (blue shirt, red cap) in at the entrance → they follow you to the W.C. → they fix it for a few seconds → they walk out on their own |
 | Laptop at 2% (Juan-Claude) | lost & found in supplies → bring him the charger |
-| Locked out (Bruno) | the tedee app is cruel to him again → let him in manually at the entrance |
+| Locked out (Bruno) | the tedee app is cruel to him again → let him in manually at the entrance → you see him walk in and sit down at a free ground-floor desk |
 | Double-booked meeting room | sort it out in the meeting room |
 | Dishwasher flood | shut the valve at the dishwasher → 📱 book the repair |
 | Coffee machine (Nina) | legendary three-button reset |

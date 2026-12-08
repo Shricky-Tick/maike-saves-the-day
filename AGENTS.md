@@ -70,6 +70,7 @@ Each step is either `{ at: target }` or `{ any: [targets] }` (any order). The re
 | `hint` | task-list text |
 | `tip` | tutorial-style dialog shown when the step starts |
 | `inside` | map char the escorted visitor must be standing on, e.g. `'m'` = inside the meeting room |
+| `wait` | seconds; a timed step with no target that completes by itself (e.g. the plumber working) |
 
 Targets can be:
 - a spot id;
@@ -86,6 +87,12 @@ Visitor names come from a shuffled bag (`nextVisitorName()`), so they don't repe
 Tutorial: `TASKS.tutorial` (the tour) ends at the entrance. Its `onDone` starts `TASKS.tutorialPhone`, the 📱 welcome email. Both are `tutorial: true`, which freezes the clock. In `endTask`, `doneMsg` is shown **before** `onDone` runs, so a follow-up quest's messages come after it.
 
 Testing note: when the browser pane is hidden, `requestAnimationFrame` doesn't fire, so the clock won't move in scripted tests. Check state flags instead.
+
+NPCs that move on their own (`updateWalkers`):
+- `sendAway(n)` walks an NPC out through the entrance and removes them (the plumber after the fix).
+- `walkInToDesk(n)` brings a resident in from the entrance to a free ground-floor seat from `SEATS` (Bruno after the tedee quest).
+
+Walkers path-find with BFS, wait while Maike blocks the way, and glide between tiles. `onEnd(task, ok)` receives the outcome.
 
 Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
