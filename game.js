@@ -10,8 +10,8 @@ const CFG = {
   STEP_MS: 180, RUN_MS: 105, // time to walk / run one tile
   HANDS: 3,                  // items Maike can carry
   MOOD_START: 100,
-  DRAIN_CHORE: 0.20,         // mood lost per second per open chore
-  DRAIN_EMERG: 0.33,         // ... per open emergency
+  DRAIN_CHORE: 0.25,         // mood lost per second per open chore
+  DRAIN_EMERG: 0.42,         // ... per open emergency
   FAIL_HIT: 18, DONE_BONUS: 11, // DONE_BONUS = refill at mood 50 (double at 0, nothing at 100)
   CALM_REGEN: 0.05,          // mood regained per second while no quest is open
   CALM_MAX: 8,               // in-game minutes the office stays quiet at most before the next emergency

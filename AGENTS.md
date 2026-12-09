@@ -133,7 +133,7 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 | `SEC_PER_HOUR` | 40 | the day takes 6 min |
 | `MAX_ACTIVE` / `MAX_ACTIVE_PM` | 2 / 3 | quests on screen at once (morning / from 12:00) |
 | `RELEASE_GAP` | 3 s | breather before the next queued quest |
-| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.20 / 0.33 | mood lost per second per open quest |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.25 / 0.42 | mood lost per second per open quest |
 | `CALM_REGEN` | 0.05 | mood regained per second while no quest is open |
 | `CALM_MAX` | 8 | with nothing open or queued, the next emergency comes within 8 in-game minutes (~5 s), so fast players get more to do instead of idling at a full bar |
 | `IDLE_GRACE` / `IDLE_RAMP` / `IDLE_MAX` | 25 / 20 / 3 | idle penalty: after 25 s without finishing a quest step (`S.sinceStep`), the drain grows by ×1 every 20 s, up to ×3. Standing idle loses the day in about 2 min |
@@ -143,12 +143,13 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 Emergency timers were cut to 85% in playtest 4.
 
-**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, spending `HANDS_ON` seconds × speed on each, plus an idle player. Real players are much faster than the bot (they handle several quests on one walk), so the bot's speeds read low. Playtest 6 tuning (10 days each):
-- very quick (0.5×): always wins, mood dips to ~80. This is roughly how the person testing it plays, and they reported a near-full bar before this change;
-- quick (0.62×): always wins, mood dipping to 50–75;
-- steady (0.75×): wins about 4 in 10;
+**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, spending `HANDS_ON` seconds × speed on each, plus an idle player. Real players are much faster than the bot (they handle several quests on one walk), so the bot's speeds read low. Playtest 7 tuning (10 days each):
+- very quick (0.5×): always wins, mood ending ~70–80 with dips to ~50. Roughly how the person testing it plays;
+- quick (0.62×): always wins, mood ending ~40–50 with dips to ~20–40;
+- steady (0.75×): wins about 1 in 10;
 - average (1×): loses;
-- idle: loses after about 100 s.
+- idle: loses after about 85 s.
+Testing tip: the local server lets the browser cache the scripts, so after editing, run `await fetch('/game.js', {cache: 'reload'})` before reloading the page, and check `CFG` holds the new values.
 The bot has a hard cliff (once it can't keep up, fails snowball), so trust playtests over it near the edge.
 Re-run it after any tuning change (the snippet pattern is in the regression check above).
 
