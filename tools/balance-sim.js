@@ -22,7 +22,7 @@ window.simDay = function (speed, idle) {
 window.runAll = function (cfg = {}, days = 10) {
   Object.assign(CFG, cfg);
   const out = {};
-  for (const [name, sp] of [['quick', 0.75], ['average', 1], ['slow', 1.35]]) {
+  for (const [name, sp] of [['very quick', 0.5], ['quick', 0.62], ['steady', 0.75], ['average', 1]]) {
     const r = []; for (let i = 0; i < days; i++) r.push(simDay(sp, false));
     out[name] = { wins: r.filter((x) => x.won).length, endMood: r.map((x) => (x.won ? x.mood : 'lost@' + x.clock)).join(' '), lowest: r.map((x) => x.min).join(' ') };
   }

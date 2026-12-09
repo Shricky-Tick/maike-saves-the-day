@@ -10,10 +10,11 @@ const CFG = {
   STEP_MS: 180, RUN_MS: 105, // time to walk / run one tile
   HANDS: 3,                  // items Maike can carry
   MOOD_START: 100,
-  DRAIN_CHORE: 0.12,         // mood lost per second per open chore
-  DRAIN_EMERG: 0.20,         // ... per open emergency
-  FAIL_HIT: 18, DONE_BONUS: 11,
-  CALM_REGEN: 0.15,          // mood regained per second while no quest is open
+  DRAIN_CHORE: 0.20,         // mood lost per second per open chore
+  DRAIN_EMERG: 0.33,         // ... per open emergency
+  FAIL_HIT: 18, DONE_BONUS: 11, // DONE_BONUS = refill at mood 50 (double at 0, nothing at 100)
+  CALM_REGEN: 0.05,          // mood regained per second while no quest is open
+  CALM_MAX: 8,               // in-game minutes the office stays quiet at most before the next emergency
   IDLE_GRACE: 25,            // seconds without finishing a quest step before the drain speeds up (standing idle loses the day)
   IDLE_RAMP: 20, IDLE_MAX: 3, // ... the drain grows by x1 every IDLE_RAMP seconds after that, up to IDLE_MAX times
   MAX_ACTIVE: 2,             // quests on screen at once in the morning; the rest wait politely in a queue
@@ -600,7 +601,8 @@ function endTask(task, ok) {
   S.releaseT = CFG.RELEASE_GAP; // a little breather before the next queued quest
   if (task.tutorial) S.tutorial = false;
   if (ok) {
-    S.mood = Math.min(100, S.mood + CFG.DONE_BONUS);
+    // the refill shrinks as the mood rises, so even a fast player never sits at a full bar (and a low bar recovers quickly)
+    S.mood = Math.min(100, S.mood + CFG.DONE_BONUS * (100 - S.mood) / 50);
     S.stats.done++;
     if (task.kind === 'emergency') S.stats.emergencies++;
     toast(task.doneMsg || 'Sorted! Another day saved.', 2200, task.tutorial ? 'tip' : undefined);
@@ -967,6 +969,8 @@ function update(dt, now) {
     for (const k of pool) if (spawnTask(k)) { S.emUsed[k] = (S.emUsed[k] || 0) + 1; break; }
     S.nextEm = S.min + rand(lo, hi);
   }
+  // a calm office doesn't stay calm for long: with nothing open, the next emergency comes soon (fast players get more to do)
+  if (!S.tasks.length && !S.queue.length) S.nextEm = Math.min(S.nextEm, S.min + CFG.CALM_MAX);
   // low mood: a soft heartbeat to raise the pressure
   if (S.mood < 25 && (S.hbT = (S.hbT || 0) - dt) <= 0) { SFX.heartbeat(); S.hbT = 2.6; }
   // timed steps (e.g. the plumber working)

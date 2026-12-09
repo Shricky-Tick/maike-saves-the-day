@@ -133,22 +133,23 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 | `SEC_PER_HOUR` | 40 | the day takes 6 min |
 | `MAX_ACTIVE` / `MAX_ACTIVE_PM` | 2 / 3 | quests on screen at once (morning / from 12:00) |
 | `RELEASE_GAP` | 3 s | breather before the next queued quest |
-| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.12 / 0.20 | mood lost per second per open quest |
-| `CALM_REGEN` | 0.15 | mood regained per second while no quest is open |
+| `DRAIN_CHORE` / `DRAIN_EMERG` | 0.20 / 0.33 | mood lost per second per open quest |
+| `CALM_REGEN` | 0.05 | mood regained per second while no quest is open |
+| `CALM_MAX` | 8 | with nothing open or queued, the next emergency comes within 8 in-game minutes (~5 s), so fast players get more to do instead of idling at a full bar |
 | `IDLE_GRACE` / `IDLE_RAMP` / `IDLE_MAX` | 25 / 20 / 3 | idle penalty: after 25 s without finishing a quest step (`S.sinceStep`), the drain grows by ×1 every 20 s, up to ×3. Standing idle loses the day in about 2 min |
-| `FAIL_HIT` / `DONE_BONUS` | 18 / 11 | mood lost on a fail / gained on a finish |
+| `FAIL_HIT` / `DONE_BONUS` | 18 / 11 | mood lost on a fail / refill on a finish. The refill scales with the room left: `DONE_BONUS × (100 − mood) / 50` (22 at mood 0, 11 at 50, ~2 at 90), so a fast player never sits at a full bar and a low bar recovers |
 | `EM_GAP_EARLY` / `EM_GAP_LATE` | [42, 62] / [24, 36] | in-game minutes between emergencies at 09:00 / at 18:00 |
 | `HANDS` | 3 | items Maike can carry |
 
 Emergency timers were cut to 85% in playtest 4.
 
-**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, with realistic hands-on seconds per quest (walking included), at 0.75×, 1× and 1.35× speed, 10 days each, plus an idle player. Current results (playtest 5 tuning):
-- quick: 10/10 wins, mood around 75–95 (it moves, but stays comfortable);
-- average: 10/10 wins, mood dipping to 20–60 (real tension);
-- slow: loses;
-- idle: loses after about 2 min.
-The real player turned out faster than the "average" bot, so keep the average bot under pressure.
-
+**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, spending `HANDS_ON` seconds × speed on each, plus an idle player. Real players are much faster than the bot (they handle several quests on one walk), so the bot's speeds read low. Playtest 6 tuning (10 days each):
+- very quick (0.5×): always wins, mood dips to ~80. This is roughly how the person testing it plays, and they reported a near-full bar before this change;
+- quick (0.62×): always wins, mood dipping to 50–75;
+- steady (0.75×): wins about 4 in 10;
+- average (1×): loses;
+- idle: loses after about 100 s.
+The bot has a hard cliff (once it can't keep up, fails snowball), so trust playtests over it near the edge.
 Re-run it after any tuning change (the snippet pattern is in the regression check above).
 
 Playtest 1 found it too fast and got the queue. Playtest 2 found quest spacing good but the game too easy, so the drain went up. Mood states (Thrilled, Productive, Cranky, Depressed) are in `MOOD_STATES`.

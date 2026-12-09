@@ -38,7 +38,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
    - Tips explain the controls, markers, edge arrows and the stairs. **The clock stays frozen until both parts are done.** "Skip the tour" skips both, for replays.
 2. Then the day runs from 09:00 to 18:00, about 6 minutes of real time.
 3. Quests arrive on Maike's phone. **At most 2 are on screen at once.** Extra quests wait in a queue, and their timers don't run while they wait. After each finished quest there's a short breather before the next one appears.
-4. **Office Mood** (0–100) drains while quests are open. Emergencies drain it faster. Failing a quest costs 18. Finishing one gives 11 back. **Standing idle loses**: after ~25 s without finishing a quest step the drain speeds up (up to ×3), so doing nothing loses the day in about 2 minutes. It stays an easy game for anyone who keeps working.
+4. **Office Mood** (0–100) drains while quests are open. Emergencies drain it faster. Failing a quest costs 18. Finishing one refills it, a lot when the bar is low and only a little when it is nearly full. A quiet office gets its next emergency within seconds. **Standing idle loses**: after ~25 s without finishing a quest step the drain speeds up (up to ×3), so doing nothing loses the day in under 2 minutes. A first-timer may lose once.
 5. **Lose**: mood hits 0 ("even heroes need a break; without Maike the office falls apart"). **Win**: reach 18:00, then get a title on the report card.
 6. Maike carries up to **3 items**.
 
@@ -112,6 +112,8 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 - **Dec 8, first phone playtest** (GitHub Pages): difficulty feels right on touch. The controls were too close to Android's back gesture, so they're raised, the back gesture now pauses instead of exiting, and there's a leave-site warning.
 
 - **Dec 8, second phone playtest**: very fun, but the day was too long and the mood bar stayed full, so the game couldn't be lost. Losing is the point of the mood bar → 6-minute day, stronger drain, an idle penalty (standing still loses in ~2 min), retuned with the bot. Many more resident small-talk lines (shuffled, plus lines that depend on the moment: brunch, posters, cinema, lights out, morning/evening). The Frank speakerphone quest read as criticism of a real person (and there's no quiet zone) → replaced by a surprise birthday for Frank.
+
+- **Dec 9, third phone playtest**: still almost full all game, even playing slowly. Losing once is fine → faster drain, the finish refill shrinks as the bar fills (big when low, tiny when high), and a calm office gets its next emergency within seconds.
 
 ## Roadmap
 1. ✅ Prototype, task engine, phone controls.
