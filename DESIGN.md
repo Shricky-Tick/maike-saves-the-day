@@ -29,7 +29,7 @@ It opens from a QR code, so it is **phone first**. It is also playable on a lapt
 - **Frank** and **Juan-Claude** have fixed desks on the east wall. Everyone else gets a random seat each game.
 - West corridor = kitchen (4 tiles wide). At the top: fire exit and a **white oval dining table**, with a free path along the counter so the **fire exit is never blocked**. A **long counter** runs north along the wall.
   **Brunch goes on the counter just above the tea station**, which sits above the coffee machine.
-- Kitchen bottom-left: a decorative bar table along the wall, ending at the top fridge, with the community poster wall right of the bar (reachable); one fridge in the corner, the other fridge next to the dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
+- Kitchen bottom-left: a decorative bar table along the wall, ending at the top fridge, with the community poster wall right of the bar (reachable); one fridge in the corner, the other fridge next to the (single) dishwasher, the sink right of the dishwasher, and a fire exit on the west wall. The door to the main room is at the bottom.
 
 ## Core loop
 1. **Tutorial = the first quests.**

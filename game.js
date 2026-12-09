@@ -85,7 +85,7 @@ const UPSTAIRS = [
   '#####4##...O#Cqngq........#  ',
   '#Fiii.......#.qqqq.......T#  ',
   'x...........#............T#  ',
-  '#...FZZS...._....sss8.....#  ',
+  '#...FZS....._....sss8.....#  ',
   '###########################  ',
 ];
 const FLOORS = [{ name: 'Ground floor', map: GROUND }, { name: 'Upstairs', map: UPSTAIRS }];
