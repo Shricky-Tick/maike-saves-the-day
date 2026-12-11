@@ -115,6 +115,8 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 
 - **Dec 9, third phone playtest**: still almost full all game, even playing slowly. Losing once is fine → faster drain, the finish refill shrinks as the bar fills (big when low, tiny when high), and a calm office gets its next emergency within seconds.
 
+- **Dec 11, more phone playtests**: the start was too overwhelming (posters, then almost instantly a second quest). The first posters quest is now a warm-up: nothing else arrives until the first new poster is hung, then the next quests ease in a few seconds apart. The poster arrows were confusing (upstairs for the kitchen poster, an arrow pointed back downstairs) → markers now lead one at a time: north wall by the stairs, kitchen, then the last one downstairs.
+
 ## Roadmap
 1. ✅ Prototype, task engine, phone controls.
 2. ✅ Pixel art, tiles, dialog portraits, pastel UI.

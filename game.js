@@ -359,9 +359,9 @@ const TASKS = {
     return {
       kind: 'chore', title: 'The community posters are out of date!', duration: 305,
       steps: [
-        { any: spots, hint: 'Take down the old posters', say: 'Old poster down. Last month is history.', fx: (t, k) => (S.posterState[k] = 'none') },
+        { any: spots, guide: posterGuide, hint: 'Take down the old posters', say: 'Old poster down. Last month is history.', fx: (t, k) => (S.posterState[k] = 'none') },
         { at: 'printer', give: 'new posters', hint: 'Print your new designs', say: 'Fresh posters, hot off the printer. You designed them, obviously.' },
-        { any: spots, need: 'new posters', hint: 'Hang the new posters', say: 'Poster up. Perfectly straight.', fx: (t, k) => (S.posterState[k] = 'new') },
+        { any: spots, guide: posterGuide, need: 'new posters', hint: 'Hang the new posters', say: 'Poster up. Perfectly straight.', fx: (t, k) => (S.posterState[k] = 'new') },
       ],
       doneMsg: 'Fresh posters everywhere. The community is informed!',
       onEnd() { S.postersDone = true; }, // unlocks the power-outage emergency (finished or timed out)
@@ -617,9 +617,34 @@ function endTask(task, ok) {
   }
 }
 
+// The day starts with a warm-up: until the first new poster is up (or the posters quest has ended),
+// no other quest arrives. Then the next quests ease in, a few seconds apart.
+function warmupOver() {
+  if (S.warmupDone) return true;
+  const t = S.tasks.find((t) => t.key === 'posters');
+  if (S.postersDone || (t && t.i === 2 && t.remaining.length <= 2)) {
+    S.warmupDone = true;
+    // ease in: an overdue big job (e.g. brunch) comes a few seconds later, the first emergency ~20 s after that
+    for (const ev of S.schedule) if (!ev.done && ev.k !== 'posters' && ev.m < S.min + 8) ev.m = S.min + 8;
+    S.nextEm = Math.max(S.nextEm, S.min + 38);
+  }
+  return !!S.warmupDone;
+}
+
+// Poster markers lead one floor at a time, so the arrows never point back downstairs while the kitchen poster
+// is still waiting: first the north-wall poster (by the stairs), then the kitchen, then the last one downstairs.
+// The checklist still lists all three, and any poster can be done in any order.
+function posterGuide(task) {
+  const r = task.remaining;
+  if (!r.includes('poster4')) return r;
+  const ground = r.filter((k) => k !== 'poster4');
+  if (ground.length === 2) return [ground.includes('poster2') ? 'poster2' : ground[0]];
+  return ['poster4'];
+}
+
 function currentTargets(task) {
   const step = task.steps[task.i];
-  if (step.any) return task.remaining;
+  if (step.any) return step.guide ? step.guide(task) : task.remaining;
   return step.at ? [step.at] : []; // timed 'wait' steps have no target
 }
 
@@ -958,10 +983,12 @@ function update(dt, now) {
   // release queued quests one at a time
   S.releaseT -= dt;
   if (S.queue.length && S.tasks.length < maxActive() && S.releaseT <= 0) { startTask(S.queue.shift()); S.releaseT = CFG.RELEASE_GAP; }
+  // warm-up: the first posters quest is a gentle start, so nothing else arrives until the new posters are going up
+  const warm = warmupOver();
   // scheduled events
-  for (const ev of S.schedule) if (!ev.done && S.min >= ev.m) { if (spawnTask(ev.k)) ev.done = true; else ev.m += 10; }
+  for (const ev of S.schedule) if (!ev.done && S.min >= ev.m && (warm || ev.k === 'posters')) { if (spawnTask(ev.k)) ev.done = true; else ev.m += 10; }
   // random emergencies
-  if (S.min >= S.nextEm && S.queue.length < 2) {
+  if (warm && S.min >= S.nextEm && S.queue.length < 2) {
     const prog = S.min / ((CFG.DAY_END - CFG.DAY_START) * 60);
     const lo = CFG.EM_GAP_EARLY[0] + (CFG.EM_GAP_LATE[0] - CFG.EM_GAP_EARLY[0]) * prog;
     const hi = CFG.EM_GAP_EARLY[1] + (CFG.EM_GAP_LATE[1] - CFG.EM_GAP_EARLY[1]) * prog;
@@ -1314,7 +1341,7 @@ function endGame(won) {
 const SAVE_KEY = 'maike-save', SAVE_VERSION = 2;
 const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
-  'brunchOut', 'postersDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
+  'brunchOut', 'postersDone', 'warmupDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
 let saveT = 0;
 function saveGame() {
   if (!S || !S.running || S.over) return;

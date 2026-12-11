@@ -98,6 +98,8 @@ Walkers path-find with BFS, wait while Maike blocks the way, and glide between t
 Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.
 - Random emergencies come from `EMERGENCIES`. Scheduled quests come from `SCHEDULE` (in-game minutes after 09:00).
 - To add an emergency: write the template, add its key to `EMERGENCIES`, then run the regression check.
+- **Warm-up** (`warmupOver()`, `S.warmupDone`): the first posters quest is a gentle start. No other quest (scheduled or emergency) arrives until the first new poster is hung (or the posters quest ends). Then an overdue big job comes ~5 s later and the first emergency ~25 s after the warm-up.
+- **Guided markers**: a step can have `guide(task)` returning which of `task.remaining` get markers. The posters use `posterGuide()`: north wall by the stairs first, then the kitchen, then the last one downstairs, so the arrows never send you back downstairs while the kitchen poster is waiting. The checklist hint still lists all three and any order still works.
 - `EMERGENCY_GATES[key]` can hold an emergency back until a condition is true. Example: `fork` waits for `S.postersDone`, which the posters quest's `onEnd` sets whether it was finished or timed out. Gate flags that matter mid-day must be in `STATE_FIELDS`.
 
 ## Interaction and messages
@@ -143,12 +145,12 @@ Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initSte
 
 Emergency timers were cut to 85% in playtest 4.
 
-**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, spending `HANDS_ON` seconds × speed on each, plus an idle player. Real players are much faster than the bot (they handle several quests on one walk), so the bot's speeds read low. Playtest 7 tuning (10 days each):
-- very quick (0.5×): always wins, mood ending ~70–80 with dips to ~50. Roughly how the person testing it plays;
-- quick (0.62×): always wins, mood ending ~40–50 with dips to ~20–40;
-- steady (0.75×): wins about 1 in 10;
+**Balance check (bot simulation)**: `tools/balance-sim.js` (paste into the console, run `runAll()`). A scripted player handles one quest at a time, spending `HANDS_ON` seconds × speed on each, plus an idle player. Real players are much faster than the bot (they handle several quests on one walk), so the bot's speeds read low. Playtest 8 tuning, with the warm-up (10 days each):
+- very quick (0.5×): always wins, mood ending ~70–80 with dips to ~55. Roughly how the person testing it plays;
+- quick (0.62×): always wins, mood ending ~50–70 with dips to ~20–50;
+- steady (0.75×): wins about 7 in 10, often scraping by;
 - average (1×): loses;
-- idle: loses after about 85 s.
+- idle: loses after about 170 s (only the posters are open during the warm-up).
 Testing tip: the local server lets the browser cache the scripts, so after editing, run `await fetch('/game.js', {cache: 'reload'})` before reloading the page, and check `CFG` holds the new values.
 The bot has a hard cliff (once it can't keep up, fails snowball), so trust playtests over it near the edge.
 Re-run it after any tuning change (the snippet pattern is in the regression check above).
