@@ -87,7 +87,7 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 | Dishwasher flood | shut the valve at the dishwasher → 📱 book the repair |
 | Coffee machine (Nina) | legendary three-button reset |
 | Fridge alive | print a Fridge Amnesty notice → put it on the fridge |
-| Frank's birthday | 📱 order a cake from the bakery → pick it up at the entrance → set up the surprise at the kitchen table → fetch Frank: the office sings |
+| Frank's birthday | 📱 order a cake from the bakery → pick it up at the entrance → set up the surprise at the kitchen table (a chocolate cake with flickering candles appears on the table) → fetch Frank: the office sings (candles out, a slice gone; the cake stays for the day) |
 | Mystery parcels | meet the courier at the entrance → sort them onto the parcel shelf |
 
 ## Feedback log

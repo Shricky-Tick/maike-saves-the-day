@@ -554,8 +554,8 @@ const TASKS = {
       steps: [
         { at: 'phone', hint: '📱 Order a cake from the bakery', say: 'Bakery: one chocolate cake, "Happy Birthday Frank" in icing. On its way!' },
         { at: 'entry', give: 'birthday cake', hint: 'Pick up the cake at the entrance', say: 'The cake has arrived. It smells incredible.' },
-        { at: 'kitchentable', need: 'birthday cake', hint: 'Set up the surprise at the kitchen table', say: 'Cake, candles, and a card everyone has signed. Ready!' },
-        { at: 'npc:Frank', hint: 'Bring Frank to the kitchen', say: 'SURPRISE! The whole office sings for Frank (mostly in tune).' },
+        { at: 'kitchentable', need: 'birthday cake', hint: 'Set up the surprise at the kitchen table', say: 'Cake, candles, and a card everyone has signed. Ready!', fx: () => (S.cake = 'lit') },
+        { at: 'npc:Frank', hint: 'Bring Frank to the kitchen', say: 'SURPRISE! The whole office sings for Frank (mostly in tune).', fx: () => (S.cake = 'cut') },
       ],
       doneMsg: 'Frank is beaming. Best birthday at the office ever!',
     };
@@ -1193,6 +1193,7 @@ function render(now) {
     if (L.poster) drawPoster(ctx, x * T, y * T, L.spot, S.posterState[L.spot]);
     else if (L.lamp) drawLamp(ctx, x * T, y * T, !S.darkness && S.brokenLamp !== L.spot, now);
     else if ((L.spot === 'brunchcounter' || (L.spot === 'counter' && y >= 7)) && S.brunchOut) drawBrunchFood(ctx, x * T, y * T, y);
+    else if (L.spot === 'kitchentable' && S.cake && !legendAt(S.floor, x - 1, y).spot && !legendAt(S.floor, x, y - 1).spot) drawCake(ctx, x * T + 16, y * T + 16, S.cake, now); // once, at the table's centre
     else if (L.spot === 'router') { const on = !S.tasks.some((t) => t.key === 'wifi'); ctx.fillStyle = on ? (Math.floor(now / 300) % 2 ? '#7dff8f' : '#3fbf55') : (Math.floor(now / 150) % 2 ? '#ff4d5e' : '#7a1f2a'); ctx.fillRect(x * T + 6, y * T + 6, 2, 1); ctx.fillRect(x * T + 9, y * T + 6, 1, 1); }
   }
 
@@ -1385,7 +1386,7 @@ function endGame(won) {
 const SAVE_KEY = 'maike-save', SAVE_VERSION = 2;
 const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT', 'home', 'homeT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
-  'brunchOut', 'postersDone', 'warmupDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
+  'brunchOut', 'cake', 'postersDone', 'warmupDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
 let saveT = 0;
 function saveGame() {
   if (!S || !S.running || S.over) return;

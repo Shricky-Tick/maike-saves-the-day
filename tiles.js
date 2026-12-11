@@ -383,6 +383,22 @@ function drawBrunchFood(c, ox, oy, y) {
     R(c, ox + 3, oy + 5, 6, 5, '#f7d66b'); R(c, ox + 4, oy + 6, 1, 1, '#e0b84a'); R(c, ox + 10, oy + 4, 3, 5, C.outline); R(c, ox + 11, oy + 5, 1, 3, '#c0392b');
   }
 }
+// Frank's birthday cake on the kitchen table: 'lit' (candles flickering) or 'cut' (candles out, a slice gone)
+function drawCake(c, cx, cy, state, now) {
+  const x = cx + 1, y = cy - 4; // right of the little vase
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(x, y + 9, 12, 2);
+  R(c, x - 1, y + 7, 13, 2, '#d9d4cc');               // plate
+  R(c, x, y + 2, 11, 6, '#6b3e26');                   // chocolate sponge
+  R(c, x, y + 1, 11, 2, '#fbe3ea');                   // cream on top
+  R(c, x, y + 4, 11, 1, '#f3a6bd');                   // pink filling
+  R(c, x + 2, y + 3, 1, 1, '#fbe3ea'); R(c, x + 7, y + 3, 1, 1, '#fbe3ea'); // cream drips
+  if (state === 'cut') { R(c, x + 8, y + 1, 3, 6, '#d9d4cc'); R(c, x + 7, y + 2, 1, 5, '#8a5434'); } // a slice is gone
+  for (const dx of [2, 5, 8]) {
+    if (state === 'cut' && dx === 8) continue;
+    R(c, dx + x, y - 2, 1, 3, dx === 5 ? '#7fc8f8' : '#f7d66b'); // candles
+    if (state === 'lit') { const f = Math.floor(now / 140 + dx) % 2; R(c, x + dx, y - 4 + f, 1, 2 - f, '#ffb13b'); R(c, x + dx, y - 3, 1, 1, '#fff3b0'); }
+  }
+}
 // The famous chandelier, hanging over the ground floor (drawn above characters)
 function drawChandelier(c, cx, cy, now, lit) {
   const gold = lit ? '#f2c14e' : '#8a7a5a', goldDk = lit ? '#c99a2e' : '#6a5d45';
