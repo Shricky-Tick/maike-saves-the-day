@@ -495,9 +495,31 @@ const TASKS = {
     };
   },
   meeting() {
+    // both residents are actually standing in the meeting room, one on each side of the table
+    const pair = ['Charlotte', 'Frank'];
+    if (!RESTORING && pair.some((nm) => !residentAvailable(nm) || S.npcs.find((n) => n.name === nm).walking)) return null;
     return {
-      kind: 'emergency', title: 'Charlotte and Frank both booked the meeting room. Same time!', duration: 85,
-      steps: [{ at: 'meeting', hint: 'Sort out the booking', say: 'Diplomacy! Charlotte gets the room, Frank gets the couch. Both happy.' }],
+      kind: 'emergency', title: 'Charlotte and Frank both booked the meeting room. Same time! They are both in there now.', duration: 85,
+      onStart() {
+        const mt = SPOT_TILES.meeting, xs = mt.map((m) => m.x), ys = mt.map((m) => m.y);
+        const t = { f: mt[0].f, x: Math.min(...xs), x2: Math.max(...xs), y: Math.min(...ys) };
+        const spots = [[t.x - 1, 'right'], [t.x2 + 1, 'left']]; // left and right of the table
+        pair.forEach((nm, i) => {
+          const n = S.npcs.find((n) => n.name === nm);
+          n.home ||= { f: n.floor, x: n.x, y: n.y, dir: n.dir };
+          const [x, dir] = spots[i];
+          const y = [t.y, t.y + 1].find((yy) => !npcAt(t.f, x, yy) && !(S.floor === t.f && S.p.x === x && S.p.y === yy)) ?? t.y;
+          Object.assign(n, { floor: t.f, x, y, dir });
+        });
+        return true;
+      },
+      onEnd(task, ok) {
+        const [c, f] = pair.map((nm) => S.npcs.find((n) => n.name === nm));
+        walkHome(f);
+        if (ok) c.homeT = 25; // Charlotte has her meeting first, then heads back to her desk
+        else walkHome(c);
+      },
+      steps: [{ at: 'meeting', hint: 'Sort out the booking', say: 'Diplomacy! Charlotte takes the room now, Frank gets it after lunch. Both happy.' }],
     };
   },
   dishwasher() {
@@ -706,6 +728,14 @@ function plumberStartWork(task) {
   }
   n.working = true;
 }
+// Walk a resident back to where they sat before a quest moved them (they use the stairs if needed).
+function walkHome(n) {
+  if (!n || !n.home) return;
+  const h = n.home;
+  delete n.home; delete n.homeT;
+  if (n.floor === h.f && n.x === h.x && n.y === h.y) return;
+  Object.assign(n, { walking: true, stepT: 0.5, walkTo: { f: h.f, x: h.x, y: h.y, dir: h.dir } });
+}
 // Send an NPC out through the entrance on foot; they disappear once they reach the door.
 function sendAway(n) {
   if (!S.npcs.includes(n)) return;
@@ -736,15 +766,29 @@ function nextStepToward(n, goals) {
 }
 function updateWalkers(dt) {
   for (const n of [...S.npcs]) {
+    if (n.homeT > 0 && !n.walking && (n.homeT -= dt) <= 0) walkHome(n);
     if (!n.walking) continue;
     if (n.mt !== undefined && n.mt < 1) n.mt = Math.min(1, n.mt + dt * 1000 / CFG.STEP_MS);
     if ((n.stepT -= dt) > 0) continue;
     n.stepT = CFG.STEP_MS / 1000;
     const e = SPOT_TILES.entry[0];
-    if (n.walkTo) { // walking to a desk: settle down on arrival
-      if (n.x === n.walkTo.x && n.y === n.walkTo.y) { n.dir = n.walkTo.dir; n.walking = false; delete n.walkTo; continue; }
+    const wt = n.walkTo;
+    if (wt) { // walking to a desk: settle down on arrival
+      const wf = wt.f ?? n.floor;
+      if (n.floor === wf && n.x === wt.x && n.y === wt.y) { n.dir = wt.dir; n.walking = false; delete n.walkTo; continue; }
+      if (n.floor !== wf) { // other floor: walk to the stairs, then appear at the top/bottom of them
+        const here = n.floor === 0 ? { x: STAIRS.up.x, y: STAIRS.up.y + 1 } : { x: STAIRS.down.x - 1, y: STAIRS.down.y };
+        if (n.x === here.x && n.y === here.y) {
+          const there = wf === 1 ? { x: STAIRS.down.x - 1, y: STAIRS.down.y } : { x: STAIRS.up.x, y: STAIRS.up.y + 1 };
+          Object.assign(n, { floor: wf, x: there.x, y: there.y, mt: 1 });
+          continue;
+        }
+        const nxt = nextStepToward(n, [here]);
+        if (nxt) { n.dir = nxt[0] > n.x ? 'right' : nxt[0] < n.x ? 'left' : nxt[1] > n.y ? 'down' : 'up'; Object.assign(n, { mfx: n.x, mfy: n.y, mt: 0, x: nxt[0], y: nxt[1] }); }
+        continue;
+      }
     }
-    const goals = n.walkTo ? [n.walkTo] : Object.values(DIRS).map(([dx, dy]) => ({ x: e.x + dx, y: e.y + dy }));
+    const goals = wt ? [wt] : Object.values(DIRS).map(([dx, dy]) => ({ x: e.x + dx, y: e.y + dy }));
     if (!n.walkTo && n.floor === e.f && goals.some((g) => g.x === n.x && g.y === n.y)) { S.npcs = S.npcs.filter((m) => m !== n); continue; } // out the door
     const nxt = nextStepToward(n, goals);
     if (!nxt) continue; // blocked for now, try again next tick
@@ -1339,7 +1383,7 @@ function endGame(won) {
 // so a phone call, a killed browser tab or an accidental swipe never loses progress.
 // Quests are saved as {key, params, progress}; their functions are rebuilt from TASKS[key](params).
 const SAVE_KEY = 'maike-save', SAVE_VERSION = 2;
-const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT'];
+const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT', 'home', 'homeT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
   'brunchOut', 'postersDone', 'warmupDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
 let saveT = 0;

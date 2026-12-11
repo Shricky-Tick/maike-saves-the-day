@@ -93,6 +93,9 @@ NPCs that move on their own (`updateWalkers`):
 - `sendAway(n)` walks an NPC out through the entrance and removes them (the plumber after the fix).
 - `walkInToDesk(n)` brings a resident in from the entrance to a free ground-floor seat from `SEATS` (Bruno after the tedee quest).
 
+- `walkHome(n)` walks a resident back to `n.home` (saved before a quest moved them), using the stairs if needed: they walk to the stairs, then appear at the other end. `n.homeT` delays it (seconds). Used by the meeting quest: Charlotte and Frank stand in the meeting room during it; afterwards Frank walks home and Charlotte has her meeting for 25 s first. `home`/`homeT` are in `NPC_FIELDS`.
+- `onStart` must return true (any falsy value aborts the quest).
+
 Walkers path-find with BFS, wait while Maike blocks the way, and glide between tiles. `onEnd(task, ok)` receives the outcome.
 
 Flow: `spawnTask` → queue (if the screen is full) → `startTask` → `initStep` → `interact` advances steps → `endTask(ok)`.

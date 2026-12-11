@@ -83,7 +83,7 @@ Real-people look notes (set in `NPC_STYLES`): Juan-Claude: white, wears a cap. G
 | W.C. flooding | 📱 call the plumber → let the plumber (blue shirt, red cap) in at the entrance → they follow you to the W.C. → they fix it for a few seconds → they walk out on their own |
 | Laptop at 2% (Juan-Claude) | lost & found in supplies → bring him the charger |
 | Locked out (Bruno) | the tedee app is cruel to him again → let him in manually at the entrance → you see him walk in and sit down at a free ground-floor desk |
-| Double-booked meeting room | sort it out in the meeting room |
+| Double-booked meeting room | Charlotte and Frank are both standing in the meeting room → sort it out at the table: Charlotte gets the room now, Frank after lunch. Frank walks back up to his desk; Charlotte has her meeting, then walks back to hers |
 | Dishwasher flood | shut the valve at the dishwasher → 📱 book the repair |
 | Coffee machine (Nina) | legendary three-button reset |
 | Fridge alive | print a Fridge Amnesty notice → put it on the fridge |
