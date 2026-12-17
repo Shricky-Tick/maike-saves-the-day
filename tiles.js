@@ -383,18 +383,55 @@ function drawBrunchFood(c, ox, oy, y) {
     R(c, ox + 3, oy + 5, 6, 5, '#f7d66b'); R(c, ox + 4, oy + 6, 1, 1, '#e0b84a'); R(c, ox + 10, oy + 4, 3, 5, C.outline); R(c, ox + 11, oy + 5, 1, 3, '#c0392b');
   }
 }
-// Water in front of the broken dishwasher: 1 = still flooding (it spreads and ripples), 2 = valve shut (calm)
-function drawPuddle(c, cx, cy, state, now) {
-  const grow = state === 1 ? 1 + 0.06 * Math.sin(now / 400) : 1;
-  c.fillStyle = 'rgba(90,160,220,.45)';
-  c.beginPath(); c.ellipse(cx, cy, 17 * grow, 6 * grow, 0, 0, 7); c.fill();
-  c.beginPath(); c.ellipse(cx + 12, cy + 4, 7 * grow, 3 * grow, 0, 0, 7); c.fill(); // a little side pool
-  c.fillStyle = 'rgba(200,235,255,.8)'; // shine
-  R(c, Math.round(cx - 9), Math.round(cy - 2), 4, 1, 'rgba(200,235,255,.8)'); R(c, Math.round(cx + 4), Math.round(cy + 1), 3, 1, 'rgba(200,235,255,.8)');
-  if (state === 1) { // ripples from the drips
-    const r = (now / 90) % 10;
-    c.strokeStyle = `rgba(225,245,255,${0.8 - r / 12})`; c.lineWidth = 1;
-    c.beginPath(); c.ellipse(cx - 3, cy - 1, r, r / 2.6, 0, 0, 7); c.stroke();
+// Water in front of the broken dishwasher, as pixel art: an irregular blob (a few overlapping ellipses),
+// see-through so the floor shows, with a darker rim, a light reflection on the far edge and a couple of glints.
+// state 1 = still flooding (it spreads, ripples and the dishwasher spurts), 2 = valve shut (calm).
+const PUDDLE_W = 52, PUDDLE_H = 18;
+const PUDDLE_BLOBS = [[0, 2, 16, 5], [-12, 4, 8, 3.5], [12, 3, 9, 4], [5, 0, 7, 2.5], [-21, 3, 5, 2], [21, 2, 4, 1.8], [-3, 6, 9, 2.6], [-27, 4, 2, 1.2]];
+const puddleCache = {};
+function puddleCanvas(g) { // g = growth 0..1, cached in 10 steps
+  const k = Math.max(1, Math.round(g * 10));
+  if (puddleCache[k]) return puddleCache[k];
+  const sc = 0.4 + 0.6 * k / 10, cx = PUDDLE_W / 2, cy = PUDDLE_H / 2;
+  const inside = (x, y) => x >= 0 && y >= 0 && x < PUDDLE_W && y < PUDDLE_H &&
+    PUDDLE_BLOBS.some(([bx, by, rx, ry]) => ((x + 0.5 - cx - bx * sc) / (rx * sc)) ** 2 + ((y + 0.5 - cy - by * sc) / (ry * sc)) ** 2 <= 1);
+  const cv = document.createElement('canvas'); cv.width = PUDDLE_W; cv.height = PUDDLE_H;
+  const c = cv.getContext('2d');
+  for (let y = 0; y < PUDDLE_H; y++) for (let x = 0; x < PUDDLE_W; x++) {
+    if (!inside(x, y)) continue;
+    const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+    const deep = inside(x, y - 2) && inside(x, y + 2) && inside(x - 3, y) && inside(x + 3, y);
+    c.fillStyle = edge ? 'rgba(44,96,156,.75)' : deep ? 'rgba(70,138,206,.5)' : 'rgba(110,170,226,.42)';
+    c.fillRect(x, y, 1, 1);
+  }
+  // reflections of the ceiling lights: short pale streaks, plus one bright glint
+  c.fillStyle = 'rgba(214,238,255,.75)';
+  for (const [x, y, w] of [[cx - 12, cy + 1, 5], [cx + 4, cy + 3, 4], [cx + 13, cy + 2, 2], [cx - 4, cy + 6, 3]]) if (inside(x, y) && inside(x + w - 1, y)) c.fillRect(x, y, w, 1);
+  c.fillStyle = 'rgba(255,255,255,.95)';
+  if (inside(cx - 10, cy + 1)) c.fillRect(cx - 10, cy + 1, 1, 1);
+  cv.inside = inside;
+  return (puddleCache[k] = cv);
+}
+function drawPuddle(c, cx, cy, state, now, g = 1) {
+  const cv = puddleCanvas(g), ox = Math.round(cx - PUDDLE_W / 2), oy = Math.round(cy - PUDDLE_H / 2);
+  c.drawImage(cv, ox, oy);
+  if (state !== 1) return;
+  // ripples where the drips land, kept inside the water
+  c.fillStyle = 'rgba(232,246,255,.85)';
+  for (const [rx, ry, ph] of [[-6, 1, 0], [8, 3, 700]]) {
+    const r = ((now + ph) / 110) % 9;
+    if (r < 1.5) continue;
+    for (let a = 0; a < 6.28; a += 0.45) {
+      const px = Math.round(PUDDLE_W / 2 + rx + Math.cos(a) * r), py = Math.round(PUDDLE_H / 2 + ry + Math.sin(a) * r / 2.5);
+      if (cv.inside(px, py)) c.fillRect(ox + px, oy + py, 1, 1);
+    }
+  }
+  // the dishwasher door still spurts a little
+  const t = (now / 600) % 1;
+  if (t < 0.6) {
+    const h = Math.round(Math.sin(t / 0.6 * Math.PI) * 5);
+    c.fillStyle = 'rgba(150,200,245,.95)';
+    c.fillRect(Math.round(cx) - 2, oy + PUDDLE_H - 2 - h, 1, 2); c.fillRect(Math.round(cx) + 3, oy + PUDDLE_H - 1 - Math.round(h * 0.7), 1, 1);
   }
 }
 // Frank's birthday cake on the kitchen table: 'lit' (candles flickering) or 'cut' (candles out, a slice gone)

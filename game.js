@@ -1199,7 +1199,11 @@ function render(now) {
     else if (L.spot === 'router') { const on = !S.tasks.some((t) => t.key === 'wifi'); ctx.fillStyle = on ? (Math.floor(now / 300) % 2 ? '#7dff8f' : '#3fbf55') : (Math.floor(now / 150) % 2 ? '#ff4d5e' : '#7a1f2a'); ctx.fillRect(x * T + 6, y * T + 6, 2, 1); ctx.fillRect(x * T + 9, y * T + 6, 1, 1); }
   }
 
-  if (S.puddle) { const d = SPOT_TILES.dishwasher[0]; if (d.f === S.floor) drawPuddle(ctx, d.x * T + 8, d.y * T - 5, S.puddle, now); }
+  if (S.puddle) { // spreads over the first ~8 s of the flood, sits right in front of the dishwasher
+    const d = SPOT_TILES.dishwasher[0], task = S.tasks.find((t) => t.key === 'dishwasher');
+    const g = task ? Math.min(1, (task.duration - task.t) / 8) : 1;
+    if (d.f === S.floor) drawPuddle(ctx, d.x * T + 8, d.y * T - PUDDLE_H / 2 + 2, S.puddle, now, g);
+  }
 
   // characters, sorted by y so they overlap nicely. Gentle idle bounce = cuteness.
   const people = [];
