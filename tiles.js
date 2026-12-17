@@ -383,6 +383,20 @@ function drawBrunchFood(c, ox, oy, y) {
     R(c, ox + 3, oy + 5, 6, 5, '#f7d66b'); R(c, ox + 4, oy + 6, 1, 1, '#e0b84a'); R(c, ox + 10, oy + 4, 3, 5, C.outline); R(c, ox + 11, oy + 5, 1, 3, '#c0392b');
   }
 }
+// Water in front of the broken dishwasher: 1 = still flooding (it spreads and ripples), 2 = valve shut (calm)
+function drawPuddle(c, cx, cy, state, now) {
+  const grow = state === 1 ? 1 + 0.06 * Math.sin(now / 400) : 1;
+  c.fillStyle = 'rgba(90,160,220,.45)';
+  c.beginPath(); c.ellipse(cx, cy, 17 * grow, 6 * grow, 0, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(cx + 12, cy + 4, 7 * grow, 3 * grow, 0, 0, 7); c.fill(); // a little side pool
+  c.fillStyle = 'rgba(200,235,255,.8)'; // shine
+  R(c, Math.round(cx - 9), Math.round(cy - 2), 4, 1, 'rgba(200,235,255,.8)'); R(c, Math.round(cx + 4), Math.round(cy + 1), 3, 1, 'rgba(200,235,255,.8)');
+  if (state === 1) { // ripples from the drips
+    const r = (now / 90) % 10;
+    c.strokeStyle = `rgba(225,245,255,${0.8 - r / 12})`; c.lineWidth = 1;
+    c.beginPath(); c.ellipse(cx - 3, cy - 1, r, r / 2.6, 0, 0, 7); c.stroke();
+  }
+}
 // Frank's birthday cake on the kitchen table: 'lit' (candles flickering) or 'cut' (candles out, a slice gone)
 function drawCake(c, cx, cy, state, now) {
   const x = cx + 1, y = cy - 4; // right of the little vase

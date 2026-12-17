@@ -525,8 +525,10 @@ const TASKS = {
   dishwasher() {
     return {
       kind: 'emergency', title: 'The dishwasher is flooding the kitchen! Residents are standing on chairs.', duration: 105,
+      onStart() { S.puddle = 1; return true; },   // a growing, rippling puddle in front of the dishwasher
+      onEnd() { S.puddle = 0; },                  // it dries up once the quest is over
       steps: [
-        { at: 'dishwasher', hint: 'Shut off the water', say: 'You find the secret valve. The flood stops. Applause.' },
+        { at: 'dishwasher', hint: 'Shut off the water', say: 'You find the secret valve. The flood stops. Applause.', fx: () => (S.puddle = 2) },
         { at: 'phone', hint: '📱 Book the repair service', say: 'Repair booked for tomorrow morning. Disaster averted.' },
       ],
     };
@@ -1197,6 +1199,8 @@ function render(now) {
     else if (L.spot === 'router') { const on = !S.tasks.some((t) => t.key === 'wifi'); ctx.fillStyle = on ? (Math.floor(now / 300) % 2 ? '#7dff8f' : '#3fbf55') : (Math.floor(now / 150) % 2 ? '#ff4d5e' : '#7a1f2a'); ctx.fillRect(x * T + 6, y * T + 6, 2, 1); ctx.fillRect(x * T + 9, y * T + 6, 1, 1); }
   }
 
+  if (S.puddle) { const d = SPOT_TILES.dishwasher[0]; if (d.f === S.floor) drawPuddle(ctx, d.x * T + 8, d.y * T - 5, S.puddle, now); }
+
   // characters, sorted by y so they overlap nicely. Gentle idle bounce = cuteness.
   const people = [];
   for (const n of S.npcs) {
@@ -1386,7 +1390,7 @@ function endGame(won) {
 const SAVE_KEY = 'maike-save', SAVE_VERSION = 2;
 const NPC_FIELDS = ['name', 'kind', 'floor', 'x', 'y', 'dir', 'color', 'look', 'hidden', 'working', 'walking', 'walkTo', 'stepT', 'home', 'homeT'];
 const STATE_FIELDS = ['min', 'mood', 'floor', 'hands', 'queue', 'releaseT', 'tutorial', 'posterState', 'darkness', 'brokenLamp',
-  'brunchOut', 'cake', 'postersDone', 'warmupDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
+  'brunchOut', 'cake', 'puddle', 'postersDone', 'warmupDone', 'cinemaTalk', 'schedule', 'nextEm', 'emUsed', 'uid', 'colorIdx', 'stats', 'foundNote', 'log', 'visitorBag', 'newResident', 'steps'];
 let saveT = 0;
 function saveGame() {
   if (!S || !S.running || S.over) return;
